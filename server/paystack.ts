@@ -85,8 +85,10 @@ export async function initializeTransaction(input: {
       amount: input.amount,
       currency: input.currency,
       callback_url: input.callbackUrl,
-      channels: ['card', 'mobile_money'],
-      metadata: { invoice_id: input.invoiceId },
+      channels: input.invoiceId ? ['card', 'mobile_money'] : ['card'],
+      metadata: input.invoiceId
+        ? { invoice_id: input.invoiceId }
+        : { purpose: 'card_authorization' },
     }),
   });
   const authorizationUrl = result.data?.authorization_url;

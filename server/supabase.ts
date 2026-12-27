@@ -22,10 +22,22 @@ export function env(name: string): string {
   return value;
 }
 
+export function envFallback(names: string[]): string {
+  for (const name of names) {
+    const value = process.env[name]?.trim();
+    if (value) return value;
+  }
+  throw new HttpError(503, `Server configuration is missing ${names.join(' or ')}.`);
+}
+
 export function serviceClient(): SupabaseClient<Database> {
-  return createClient<Database>(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
+  return createClient<Database>(
+    envFallback(['SUPABASE_URL', 'VITE_SUPABASE_URL']),
+    env('SUPABASE_SERVICE_ROLE_KEY'),
+    {
     auth: { autoRefreshToken: false, persistSession: false },
-  });
+    },
+  );
 }
 
 export async function authenticate(req: ApiRequest): Promise<Principal> {
@@ -33,9 +45,13 @@ export async function authenticate(req: ApiRequest): Promise<Principal> {
   const match = typeof authorization === 'string' ? /^Bearer ([^\s]+)$/.exec(authorization) : null;
   if (!match) throw new HttpError(401, 'Sign in to continue.');
 
-  const authClient = createClient<Database>(env('SUPABASE_URL'), env('SUPABASE_PUBLISHABLE_KEY'), {
+  const authClient = createClient<Database>(
+    envFallback(['SUPABASE_URL', 'VITE_SUPABASE_URL']),
+    envFallback(['SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_ANON_KEY']),
+    {
     auth: { autoRefreshToken: false, persistSession: false },
-  });
+    },
+  );
   const { data, error } = await authClient.auth.getUser(match[1]);
   if (error || !data.user) throw new HttpError(401, 'Your session is invalid or expired. Sign in again.');
 
@@ -80,7 +96,12 @@ export function bodyObject(body: unknown): Record<string, unknown> {
 export function publicAppUrl(): string {
   let url: URL;
   try {
-    url = new URL(env('APP_BASE_URL'));
+    const configured = envFallback([
+      'APP_BASE_URL',
+      'VERCEL_PROJECT_PRODUCTION_URL',
+      'VERCEL_URL',
+    ]);
+    url = new URL(/^https?:\/\//.test(configured) ? configured : `https://${configured}`);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(503, 'APP_BASE_URL must be a valid public URL.');
