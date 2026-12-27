@@ -56,6 +56,13 @@ export async function authenticate(req) {
     .eq('id', data.user.id)
     .maybeSingle();
   if (profileError) {
+    console.error('Could not verify portal profile:', profileError);
+    if (profileError.code === 'PGRST205' || profileError.code === '42P01') {
+      throw new HttpError(
+        503,
+        'Supabase database setup is incomplete. Apply the two SQL migrations before inviting clients.',
+      );
+    }
     throw new HttpError(503, 'Could not verify your account permissions.');
   }
   if (!profile) {
