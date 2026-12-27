@@ -257,8 +257,9 @@ async function loadRealData(){
  services=(serviceResult.data||[]).map(s=>{
   const invoice=openInvoiceMap.get(s.id);
   const client=clients.find(c=>c.id===s.client_id);
-  const expired=s.expires_on&&s.expires_on<=new Date().toISOString().slice(0,10);
-  return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,expires:formatDate(s.expires_on),expiresRaw:s.expires_on||'',status:expired?'Expired':invoice?'Due':'Paid',active:s.active!==false};
+  const expiry=s?.expires_on||null;
+  const expired=expiry&&expiry<=new Date().toISOString().slice(0,10);
+  return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,expires:formatDate(expiry),expiresRaw:expiry||'',status:expired?'Expired':invoice?'Due':'Paid',active:s.active!==false};
  });
  payments=(paymentResult.data||[]).map(p=>({name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,id:p.reference}));
  const openCount=services.filter(s=>s.status==='Due').length;
@@ -635,7 +636,6 @@ document.addEventListener('submit',async e=>{
    currency:'GHS',
    billing_interval:d.billing_interval,
    next_due_on:d.next_due_on,
-   expires_on:null,
    active:true
   });
   if(error)return toast(`Could not add service: ${error.message}`,true);

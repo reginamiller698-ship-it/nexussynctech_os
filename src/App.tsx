@@ -345,7 +345,6 @@ function App() {
       currency: 'GHS' as const,
       billing_interval: formValue(form, 'billing_interval') as Service['billing_interval'],
       next_due_on: formValue(form, 'next_due_on'),
-      expires_on: null,
       active: true,
     };
     await runAction(async () => {
