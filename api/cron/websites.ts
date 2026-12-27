@@ -1,6 +1,6 @@
 import type { ApiRequest, ApiResponse } from '../../server/vercel';
 import { checkWebsite, UnsafeWebsiteUrlError } from '../../server/site-check.mjs';
-import { HttpError, env, handleError, requireMethod, serviceClient } from '../../server/supabase';
+import { HttpError, env, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {

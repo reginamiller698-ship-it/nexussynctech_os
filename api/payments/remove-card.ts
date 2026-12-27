@@ -1,5 +1,5 @@
 import type { ApiRequest, ApiResponse } from '../../server/vercel';
-import { HttpError, authenticate, bodyObject, handleError, requireMethod, serviceClient } from '../../server/supabase';
+import { HttpError, authenticate, bodyObject, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {

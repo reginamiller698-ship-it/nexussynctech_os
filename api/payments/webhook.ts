@@ -1,7 +1,7 @@
 import type { ApiRequest, ApiResponse } from '../../server/vercel';
 import { verifyPaystackSignature } from '../../server/paystack-signature.mjs';
-import { HttpError, env, handleError, serviceClient, requireMethod } from '../../server/supabase';
-import { markPaymentFailed, verifyTransaction } from '../../server/paystack';
+import { HttpError, env, handleError, serviceClient, requireMethod } from '../../server/supabase.mjs';
+import { markPaymentFailed, verifyTransaction } from '../../server/paystack.mjs';
 
 export const config = { api: { bodyParser: false } };
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { ApiRequest, ApiResponse } from '../../server/vercel';
-import { chargeAuthorization, markPaymentFailed } from '../../server/paystack';
-import { HttpError, env, handleError, requireMethod, serviceClient } from '../../server/supabase';
+import { chargeAuthorization, markPaymentFailed } from '../../server/paystack.mjs';
+import { HttpError, env, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {

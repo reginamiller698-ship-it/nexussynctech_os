@@ -9,8 +9,8 @@ import {
   publicAppUrl,
   requireMethod,
   serviceClient,
-} from '../../server/supabase';
-import { initializeTransaction, markPaymentFailed, PaystackRejectedError } from '../../server/paystack';
+} from '../../server/supabase.mjs';
+import { initializeTransaction, markPaymentFailed, PaystackRejectedError } from '../../server/paystack.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   let reference: string | undefined;

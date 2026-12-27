@@ -1,6 +1,6 @@
 import type { ApiRequest, ApiResponse } from '../../server/vercel';
-import { HttpError, authenticate, bodyObject, handleError, serviceClient, requireMethod } from '../../server/supabase';
-import { lookupTransaction, markPaymentFailed } from '../../server/paystack';
+import { HttpError, authenticate, bodyObject, handleError, serviceClient, requireMethod } from '../../server/supabase.mjs';
+import { lookupTransaction, markPaymentFailed } from '../../server/paystack.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {

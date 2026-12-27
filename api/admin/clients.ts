@@ -8,7 +8,7 @@ import {
   requireAdmin,
   requireMethod,
   serviceClient,
-} from '../../server/supabase';
+} from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {
