@@ -51,3 +51,5 @@ $$;
 
 revoke all on function public.set_client_auto_charge(boolean) from public, anon;
 grant execute on function public.set_client_auto_charge(boolean) to authenticated;
+
+
