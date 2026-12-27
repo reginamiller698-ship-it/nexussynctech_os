@@ -27,9 +27,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 h1{font-size:clamp(30px,4.5vw,52px);font-weight:500;letter-spacing:-.04em}h2{font-size:19px}
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
 section{padding:26px}.stack{display:grid;gap:20px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin-top:18px}
 .tile,.row{background:var(--tile);border:1px solid var(--line);border-radius:18px;padding:18px}
-.tile b{display:block;font-size:30px;margin-top:14px}
+.tile{min-width:0}
+.tile b{display:block;max-width:100%;font-size:clamp(22px,2.2vw,30px);line-height:1.15;margin-top:14px;white-space:nowrap}
+@media(max-width:1180px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:clamp(21px,3vw,28px)}}
+@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 .tag{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px}
 .tag.bad{border-color:#f08b8b;color:#f08b8b}.tag.ok{border-color:#86d3a4;color:#86d3a4}
@@ -271,8 +274,13 @@ const views={
  NotFound:()=>`<div class="hero"><div><h1>Page not found</h1><small>That address doesn’t match any page in the portal.</small></div><button class="primary" data-go="Overview">Back to Overview</button></div>`,
  Overview(){
   const due=services.filter(s=>s.status!=='Paid').reduce((t,s)=>t+s.price,0);
+  const annualCost=services.filter(s=>s.status!=='Paid'||s.status==='Paid').reduce((total,s)=>{
+  if(s.per==='month')return total+s.price*12;
+  if(s.per==='year')return total+s.price;
+  return total+s.price;
+  },0);
   const stats=(role==='admin'?[['Clients',clients.length],['Websites',sites.length]]:[['Your websites',sites.length]])
-   .concat([['Services',services.length],['Outstanding',money(due)],['Yearly cost',money(1200)]]);
+  .concat([['Services',services.length],['Outstanding',money(due)],['Yearly cost',money(annualCost)]]);
   return `<div class="hero"><div><small>Thursday, December 24</small><h1>Welcome back, ${role==='admin'?'Nexus':'Client'}</h1><small>${role==='admin'?'Clients, renewals and website status in one place.':'Your website, services and renewal dates.'}</small></div><button class="primary" data-go="Services">View renewals</button></div>
   <div class="cols"><div class="stack">${box('At a glance','Current position',`<div class="stats">${stats.map(([k,v])=>`<div class="tile"><span class="badge">${ic(/Client/.test(k)?'Clients':/ebsite/.test(k)?'Websites':k==='Services'?'Services':k==='Outstanding'?'Payments':'clock')}</span><small>${k}</small><b>${v}</b></div>`).join('')}</div>`)}${box('Renewals','Hosting and domain',serviceRows())}</div>
   <div class="stack">${box('Quick access','Jump to a section',['Websites','Services','Payments'].concat(role==='admin'?['Clients']:[]).map(p=>`<button class="quick" data-go="${p}"><span class="badge">${ic(p)}</span>${p}</button>`).join(''))}${box('Website status','Latest check',siteRows())}${box('Recent activity','This session',log.slice(-4).reverse().map(t=>`<div class="row">${esc(t)}</div>`).join(''))}</div></div>`},
