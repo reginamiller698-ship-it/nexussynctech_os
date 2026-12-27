@@ -345,8 +345,17 @@ function App() {
       currency: 'GHS' as const,
       billing_interval: formValue(form, 'billing_interval') as Service['billing_interval'],
       next_due_on: formValue(form, 'next_due_on'),
+      expires_on: formValue(form, 'expires_on'),
       active: true,
     };
+    if (!values.expires_on) {
+      setError('Set a service expiration date.');
+      return;
+    }
+    if (values.expires_on < values.next_due_on) {
+      setError('The expiration date must be on or after the next due date.');
+       return;
+    }
     await runAction(async () => {
       const { error: insertError } = await client.from('services').insert(values);
       if (insertError) throw new Error(`Could not add service: ${insertError.message}`);
@@ -380,6 +389,34 @@ function App() {
         if (updateError) throw new Error(`Could not update service: ${updateError.message}`);
         if (!data) throw new Error('This service could not be updated.');
       }, `${service.name} ${service.active ? 'deactivated' : 'reactivated'}.`);
+    }
+
+    async function setServiceExpiry(service: Service): Promise<void> {
+      const client = supabase;
+      if (!client) return;
+      const nextExpiry = window.prompt(
+        `Set an expiry date for ${service.name}`,
+        service.expires_on ?? service.next_due_on,
+      );
+      if (!nextExpiry) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(nextExpiry)) {
+        setError('Enter a valid expiry date in YYYY-MM-DD format.');
+        return;
+      }
+      if (nextExpiry < service.next_due_on) {
+        setError('The expiration date must be on or after the next due date.');
+        return;
+      }
+      await runAction(async () => {
+        const { data, error: updateError } = await client
+          .from('services')
+          .update({ expires_on: nextExpiry })
+          .eq('id', service.id)
+          .select('id')
+          .maybeSingle();
+        if (updateError) throw new Error(`Could not update service expiry: ${updateError.message}`);
+        if (!data) throw new Error('This service could not be updated.');
+      }, `Expiry set to ${shortDate(nextExpiry)}.`);
     }
 
   async function cancelInvoice(invoice: Invoice): Promise<void> {
@@ -677,7 +714,7 @@ function App() {
                   </section>
                   <section className="panel">
                     <div className="section-heading"><div><p className="eyebrow">RENEWALS</p><h2>Hosting and domain services</h2></div><button className="text-button" type="button" onClick={() => setPage('Services')}>View all</button></div>
-                    <ServiceRows services={services.slice(0, 4)} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} isAdmin={isAdmin} saving={saving} />
+                    <ServiceRows services={services.slice(0, 4)} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} onSetExpiry={setServiceExpiry} isAdmin={isAdmin} saving={saving} />
                   </section>
                 </div>
                 <div className="column">
@@ -747,11 +784,12 @@ function App() {
                   <label>Price per period (GHS)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="90.00" /></label>
                   <label>Billing interval<select name="billing_interval" required defaultValue="monthly"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select></label>
                   <label>Next renewal date<input name="next_due_on" type="date" required /></label>
+                  <label>Service expiry date<input name="expires_on" type="date" required /></label>
                   <button className="button primary" type="submit" disabled={saving || clients.length === 0}>Add service</button>
                 </form>
               )}
               <div className="record-list">
-                {services.length ? <ServiceRows services={services} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} isAdmin={isAdmin} saving={saving} /> : <EmptyState title="No services recorded" detail={isAdmin ? 'Add a hosting or domain service above.' : 'Your administrator has not added a service yet.'} />}
+                {services.length ? <ServiceRows services={services} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} onSetExpiry={setServiceExpiry} isAdmin={isAdmin} saving={saving} /> : <EmptyState title="No services recorded" detail={isAdmin ? 'Add a hosting or domain service above.' : 'Your administrator has not added a service yet.'} />}
               </div>
             </PageSection>
           )}
@@ -824,7 +862,7 @@ function PageSection({ eyebrow, title, description, children }: { eyebrow: strin
 
 function StatusPill({ status }: { status: string }) {
   const normalized = status.toLowerCase();
-  const tone = normalized === 'online' || normalized === 'paid' || normalized === 'active' ? 'good' : normalized === 'offline' || normalized === 'overdue' || normalized === 'failed' ? 'bad' : normalized === 'open' || normalized === 'pending' ? 'warn' : '';
+  const tone = normalized === 'online' || normalized === 'paid' || normalized === 'active' ? 'good' : normalized === 'offline' || normalized === 'overdue' || normalized === 'expired' || normalized === 'failed' ? 'bad' : normalized === 'open' || normalized === 'pending' ? 'warn' : '';
   return <span className={`status-pill ${tone}`}><i />{status}</span>;
 }
 
@@ -856,11 +894,12 @@ function WebsiteRows({ websites, clients, onCheck, onRemove, isAdmin, saving, co
   );
 }
 
-function ServiceRows({ services, clients, onIssue, onToggle, isAdmin, saving }: {
+function ServiceRows({ services, clients, onIssue, onToggle, onSetExpiry, isAdmin, saving }: {
   services: Service[];
   clients: Map<string, string>;
   onIssue: (service: Service) => Promise<void>;
   onToggle: (service: Service) => Promise<void>;
+  onSetExpiry: (service: Service) => Promise<void>;
   isAdmin: boolean;
   saving: boolean;
 }) {
@@ -868,9 +907,10 @@ function ServiceRows({ services, clients, onIssue, onToggle, isAdmin, saving }: 
     <div className="record-list">
       {services.length ? services.map((service) => (
         <article className="record-row" key={service.id}>
-          <span className="record-icon">▤</span><div className="record-main"><b>{service.name}</b><small>{clients.get(service.client_id) ?? 'Client'} · {money(service.amount_minor)} / {service.billing_interval} · Due {shortDate(service.next_due_on)}</small></div>
-          <StatusPill status={service.active ? 'Active' : 'Inactive'} />
-          {isAdmin && service.active && <button className="button subtle" type="button" disabled={saving} onClick={() => void onIssue(service)}>Issue invoice</button>}
+          <span className="record-icon">▤</span><div className="record-main"><b>{service.name}</b><small>{clients.get(service.client_id) ?? 'Client'} · {money(service.amount_minor)} / {service.billing_interval} · Due {shortDate(service.next_due_on)} · Expires {shortDate(service.expires_on)}</small></div>
+          <StatusPill status={!service.active ? 'Inactive' : service.expires_on && service.expires_on <= new Date().toISOString().slice(0, 10) ? 'Expired' : 'Active'} />
+          {isAdmin && service.active && !(service.expires_on && service.expires_on <= new Date().toISOString().slice(0, 10)) && <button className="button subtle" type="button" disabled={saving} onClick={() => void onIssue(service)}>Issue invoice</button>}
+          {isAdmin && <button className="button subtle" type="button" disabled={saving} onClick={() => void onSetExpiry(service)}>Set expiry</button>}
           {isAdmin && <button className="button subtle" type="button" disabled={saving} onClick={() => void onToggle(service)}>{service.active ? 'Deactivate' : 'Reactivate'}</button>}
         </article>
       )) : <EmptyState title="No services recorded" detail="Service records will appear here when added." />}

@@ -256,14 +256,15 @@ async function loadRealData(){
  services=(serviceResult.data||[]).map(s=>{
   const invoice=openInvoiceMap.get(s.id);
   const client=clients.find(c=>c.id===s.client_id);
-  return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,status:invoice?'Due':'Paid',active:s.active!==false};
+  const expired=s.expires_on&&s.expires_on<=new Date().toISOString().slice(0,10);
+  return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,expires:formatDate(s.expires_on),expiresRaw:s.expires_on||'',status:expired?'Expired':invoice?'Due':'Paid',active:s.active!==false};
  });
  payments=(paymentResult.data||[]).map(p=>({name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,id:p.reference}));
  const openCount=services.filter(s=>s.status==='Due').length;
  log.splice(0,log.length,`Signed in as ${profile.name||user}`);
  return openCount;
 }
-const tag=s=>`<span class="tag ${['Paid','Online'].includes(s)?'ok':s==='Overdue'?'bad':''}">${s}</span>`;
+const tag=s=>`<span class="tag ${['Paid','Online'].includes(s)?'ok':['Overdue','Expired','Offline'].includes(s)?'bad':''}">${s}</span>`;
 const box=(title,sub,body)=>`<section><h2>${title}</h2><small>${sub}</small>${body}</section>`;
 const row=(a,b,c,n='Services')=>`<div class="row"><div class="lead"><span class="badge">${ic(n)}</span><div><b>${a}</b><br><small>${b}</small></div></div><div>${c}</div></div>`;
 const serviceRows=()=>services.map((s,i)=>row(s.name,`${money(s.price)} per ${s.per}. Due ${s.due}`,
@@ -313,10 +314,11 @@ const views={
    <input name="amount" type="number" min="0.01" step="0.01" required placeholder="Price in GHS" aria-label="Price in Ghana cedis">
    <select name="billing_interval" required aria-label="Billing interval"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select>
    <input name="next_due_on" type="date" required aria-label="Next due date">
+   <input name="expires_on" type="date" required aria-label="Service expiration date">
    <button class="primary">Add service</button>
   </form>`:'')+
-  services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Due ${s.due}`,
-   tag(s.status)+(role==='admin'?` <button data-issue-invoice="${i}">Issue invoice</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
+  services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Due ${s.due} · Expires ${s.expires}`,
+   tag(s.status)+(role==='admin'&&s.status!=='Expired'?` <button data-issue-invoice="${i}">Issue invoice</button>`:'')+(role==='admin'?` <button data-set-expiry="${i}">Set expiry</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
  Payments:()=>box('Payments','Recorded payments',payments.length?payments.map(p=>row(p.name,money(p.price)+' on 24 Dec 2026',tag(p.state)+(role==='admin'&&p.state!=='Paid'?` <button data-ok="${payments.indexOf(p)}">Confirm</button>`:''),'Payments')).join(''):'<div class="row">No payments yet. Record one from Services.</div>')
 };
 function render(){
@@ -405,6 +407,20 @@ document.addEventListener('click',e=>{
   });
   return
  }
+  if(b.dataset.setExpiry){
+   const service=services[Number(b.dataset.setExpiry)];
+   if(!service?.id||!supabase)return;
+   const entered=prompt(`Set an expiry date for ${service.name}`,service.expiresRaw||service.dueRaw||'');
+   if(!entered)return;
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(entered))return toast('Enter a valid expiry date in YYYY-MM-DD format.',true);
+   if(entered<new Date().toISOString().slice(0,10))return toast('Expiry date cannot be in the past.',true);
+   supabase.from('services').update({expires_on:entered}).eq('id',service.id).then(({error})=>{
+    if(error)return toast(`Could not update expiry: ${error.message}`,true);
+    toast(`Expiry set to ${formatDate(entered)}`);
+    loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+   });
+   return
+  }
  if(b.dataset.toggleService){
   const service=services[Number(b.dataset.toggleService)];
   if(!service?.id||!supabase)return;
@@ -603,7 +619,8 @@ document.addEventListener('submit',async e=>{
   const amount=Number(d.amount);
   const amountMinor=Math.round(amount*100);
   if(!Number.isSafeInteger(amountMinor)||amountMinor<=0)return toast('Enter a valid service price.',true);
-  if(!d.client_id||!d.name.trim()||!d.next_due_on)return toast('Complete the service details.',true);
+  if(!d.client_id||!d.name.trim()||!d.next_due_on||!d.expires_on)return toast('Complete the service details, including the expiry date.',true);
+  if(d.expires_on<d.next_due_on)return toast('The expiry date must be on or after the next due date.',true);
   const {error}=await supabase.from('services').insert({
    client_id:d.client_id,
    website_id:d.website_id||null,
@@ -612,6 +629,7 @@ document.addEventListener('submit',async e=>{
    currency:'GHS',
    billing_interval:d.billing_interval,
    next_due_on:d.next_due_on,
+   expires_on:d.expires_on,
    active:true
   });
   if(error)return toast(`Could not add service: ${error.message}`,true);

@@ -15,7 +15,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const today = new Date().toISOString().slice(0, 10);
     const { data: dueServices, error: serviceError } = await admin
       .from('services')
-      .select('id, client_id, name, amount_minor, currency, next_due_on')
+      .select('id, client_id, name, amount_minor, currency, next_due_on, expires_on')
       .eq('active', true)
       .lte('next_due_on', today);
     if (serviceError) throw new HttpError(503, 'Could not load due services.');
@@ -23,6 +23,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     let charged = 0;
     let failed = 0;
     for (const service of dueServices ?? []) {
+      if (service.expires_on && service.expires_on <= today) {
+        await admin
+          .from('services')
+          .update({ active: false })
+          .eq('id', service.id);
+        continue;
+      }
       const { data: client } = await admin
         .from('clients')
         .select('auth_user_id, email, auto_charge_enabled')

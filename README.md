@@ -6,7 +6,7 @@ The portal uses a React/Vite frontend on Vercel, Supabase Auth and Postgres for 
 
 1. Install Node.js 20 or newer and run `npm install`.
 2. Create a Supabase project. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set the server-side `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as well. Never prefix a secret or service-role key with `VITE_`.
-3. Apply `supabase/migrations/20261224000000_initial_schema.sql`, then `supabase/migrations/20261227000000_recurring_card_authorizations.sql`, using the Supabase SQL Editor or Supabase CLI.
+3. Apply `supabase/migrations/20261224000000_initial_schema.sql`, then `supabase/migrations/20261227000000_recurring_card_authorizations.sql`, and finally `supabase/migrations/20261227000001_service_expiration.sql`, using the Supabase SQL Editor or Supabase CLI.
 4. In Supabase Auth, disable public sign-ups and create the initial administrator account. Promote that account once in the SQL Editor:
 
    ```sql

@@ -35,6 +35,7 @@ create table public.services (
   currency text not null default 'GHS' check (currency = 'GHS'),
   billing_interval text not null check (billing_interval in ('monthly', 'yearly', 'one-time')),
   next_due_on date not null,
+  expires_on date,
   active boolean not null default true,
   created_at timestamptz not null default now()
 );

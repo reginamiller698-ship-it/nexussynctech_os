@@ -67,6 +67,7 @@ export type Service = {
   currency: 'GHS';
   billing_interval: 'monthly' | 'yearly' | 'one-time';
   next_due_on: string;
+  expires_on: string | null;
   active: boolean;
   created_at: string;
 };
@@ -100,7 +101,7 @@ export type Database = {
       profiles: Table<Profile, Pick<Profile, 'id'> & Partial<Profile>>;
       clients: Table<Client, Omit<Client, 'id' | 'created_at' | 'auto_charge_enabled'> & Partial<Pick<Client, 'auto_charge_enabled'>>>;
       websites: Table<Website, Omit<Website, 'id' | 'created_at' | 'status' | 'checked_at' | 'check_message'> & Partial<Pick<Website, 'status' | 'checked_at' | 'check_message'>>>;
-      services: Table<Service, Omit<Service, 'id' | 'created_at' | 'currency' | 'active'> & Partial<Pick<Service, 'currency' | 'active'>>>;
+      services: Table<Service, Omit<Service, 'id' | 'created_at' | 'currency' | 'active'> & Partial<Pick<Service, 'currency' | 'active' | 'expires_on'>>>;
       invoices: Table<Invoice, Omit<Invoice, 'id' | 'created_at' | 'status' | 'currency'> & Partial<Pick<Invoice, 'status' | 'currency'>>>;
       payments: Table<Payment, Omit<Payment, 'id' | 'created_at' | 'paid_at'> & Partial<Pick<Payment, 'status' | 'paid_at'>>>;
       payment_authorizations: Table<PaymentAuthorization, Omit<PaymentAuthorization, 'id' | 'created_at'>>;
