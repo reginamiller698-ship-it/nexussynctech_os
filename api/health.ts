@@ -21,8 +21,28 @@ export default async function handler(req: HealthRequest, res: HealthResponse): 
     paymentAuthorizations: false,
   };
   let migrationError: string | null = null;
+  let keyRole = 'unknown';
 
   if (supabaseUrl && serviceRole) {
+    try {
+      if (serviceRole.startsWith('eyJ')) {
+        const payloadPart = serviceRole.split('.')[1];
+        if (payloadPart) {
+          const normalized = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+          const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+          const payload = JSON.parse(Buffer.from(padded, 'base64').toString('utf8')) as { role?: string };
+          keyRole = payload.role === 'service_role' ? 'service_role'
+            : payload.role === 'authenticated' ? 'publishable_or_authenticated'
+            : payload.role ?? 'unknown';
+        }
+      } else if (serviceRole.startsWith('sb_secret_')) {
+        keyRole = 'service_role_or_secret';
+      } else if (serviceRole.startsWith('sb_publishable_')) {
+        keyRole = 'publishable';
+      }
+    } catch {
+      keyRole = 'unknown';
+    }
     const admin = createClient(supabaseUrl, serviceRole, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -54,5 +74,6 @@ export default async function handler(req: HealthRequest, res: HealthResponse): 
     cronSecret: Boolean(process.env.CRON_SECRET),
     migrations,
     migrationError,
+    keyRole,
   });
 }

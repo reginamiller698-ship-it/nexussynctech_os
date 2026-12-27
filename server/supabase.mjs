@@ -57,6 +57,12 @@ export async function authenticate(req) {
     .maybeSingle();
   if (profileError) {
     console.error('Could not verify portal profile:', profileError);
+    if (profileError.code === '42501') {
+      throw new HttpError(
+        503,
+        'Supabase service-role access was denied. Set SUPABASE_SERVICE_ROLE_KEY to the Supabase service_role secret, not the publishable or anon key.',
+      );
+    }
     if (profileError.code === 'PGRST205' || profileError.code === '42P01') {
       throw new HttpError(
         503,
