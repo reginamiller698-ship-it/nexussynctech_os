@@ -245,7 +245,8 @@ async function loadRealData(){
  const openInvoiceMap=new Map((invoiceResult.data||[]).filter(i=>i.status==='open').map(i=>[i.service_id,i]));
  services=(serviceResult.data||[]).map(s=>{
   const invoice=openInvoiceMap.get(s.id);
-  return {id:s.id,invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),status:invoice?'Due':'Paid'};
+  const client=clients.find(c=>c.id===s.client_id);
+  return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,status:invoice?'Due':'Paid',active:s.active!==false};
  });
  payments=(paymentResult.data||[]).map(p=>({name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,id:p.reference}));
  const openCount=services.filter(s=>s.status==='Due').length;
@@ -257,7 +258,8 @@ const box=(title,sub,body)=>`<section><h2>${title}</h2><small>${sub}</small>${bo
 const row=(a,b,c,n='Services')=>`<div class="row"><div class="lead"><span class="badge">${ic(n)}</span><div><b>${a}</b><br><small>${b}</small></div></div><div>${c}</div></div>`;
 const serviceRows=()=>services.map((s,i)=>row(s.name,`${money(s.price)} per ${s.per}. Due ${s.due}`,
  tag(s.status)+(s.status==='Due'?` <button data-pay="${i}">${role==='admin'?'Record payment':'Pay now'}</button>`:''))).join('');
-const siteRows=()=>sites.map(s=>row(s.name,`${s.url}. Last checked ${s.checked}`,tag(s.status),'Websites')).join('');
+const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
+ tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
 const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Profile','Help'];
 const views={
@@ -286,8 +288,25 @@ const views={
   <div class="stack">${box('Quick access','Jump to a section',['Websites','Services','Payments'].concat(role==='admin'?['Clients']:[]).map(p=>`<button class="quick" data-go="${p}"><span class="badge">${ic(p)}</span>${p}</button>`).join(''))}${box('Website status','Latest check',siteRows())}${box('Recent activity','This session',log.slice(-4).reverse().map(t=>`<div class="row">${esc(t)}</div>`).join(''))}</div></div>`},
  Clients:()=>box('Clients','Businesses you manage',clients.map(c=>row(esc(c.name),esc(c.email),tag('Active'),'Clients')).join('')+
   `<form id="add"><input name="name" required placeholder="Business name" aria-label="Business name"><input name="email" type="email" required placeholder="Login email" aria-label="Login email"><button class="primary">Add client</button></form>`),
- Websites:()=>box('Websites','Availability of each site',siteRows()),
- Services:()=>box('Services','Payments go directly to the provider',serviceRows()),
+ Websites:()=>box('Websites','Availability of each client website',
+  (role==='admin'?`<form id="addWebsite" novalidate>
+   <select name="client_id" required aria-label="Client"><option value="">Select client</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+   <input name="name" required maxlength="120" placeholder="Website name" aria-label="Website name">
+   <input name="url" type="url" required pattern="https://.+" placeholder="https://example.com" aria-label="HTTPS website address">
+   <button class="primary">Add website</button>
+  </form>`:'')+siteRows()),
+ Services:()=>box('Services','Hosting and domain services assigned to clients',
+  (role==='admin'?`<form id="addService" novalidate>
+   <select name="client_id" id="serviceClient" required aria-label="Client"><option value="">Select client</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+   <select name="website_id" id="serviceWebsite" aria-label="Optional website"><option value="">No website</option>${sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>
+   <input name="name" required maxlength="120" placeholder="Service name" aria-label="Service name">
+   <input name="amount" type="number" min="0.01" step="0.01" required placeholder="Price in GHS" aria-label="Price in Ghana cedis">
+   <select name="billing_interval" required aria-label="Billing interval"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select>
+   <input name="next_due_on" type="date" required aria-label="Next due date">
+   <button class="primary">Add service</button>
+  </form>`:'')+
+  services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Due ${s.due}`,
+   tag(s.status)+(role==='admin'?` <button data-issue-invoice="${i}">Issue invoice</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
  Payments:()=>box('Payments','Recorded payments',payments.length?payments.map(p=>row(p.name,money(p.price)+' on 24 Dec 2026',tag(p.state)+(role==='admin'&&p.state!=='Paid'?` <button data-ok="${payments.indexOf(p)}">Confirm</button>`:''),'Payments')).join(''):'<div class="row">No payments yet. Record one from Services.</div>')
 };
 function render(){
@@ -345,6 +364,57 @@ document.addEventListener('click',e=>{
   }).catch(err=>toast(err.message,true));
   return
  }
+ if(b.dataset.siteCheck){
+  const site=sites[Number(b.dataset.siteCheck)];
+  if(!site?.id)return toast('Website is not available for checking.',true);
+  apiPost('/api/websites/check',{websiteId:site.id}).then(result=>{
+  toast(result.status==='cached'?'Recent website status loaded':`Website check: ${result.status}`);
+  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  }).catch(err=>toast(err.message,true));
+  return
+ }
+ if(b.dataset.siteRemove){
+  const site=sites[Number(b.dataset.siteRemove)];
+  if(!site?.id||!supabase)return;
+  if(!confirm(`Remove ${site.name}?`))return;
+  supabase.from('websites').delete().eq('id',site.id).then(({error})=>{
+  if(error)return toast(`Could not remove website: ${error.message}`,true);
+  toast('Website removed');
+  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
+ if(b.dataset.issueInvoice){
+  const service=services[Number(b.dataset.issueInvoice)];
+  if(!service?.id||!supabase)return;
+  supabase.rpc('create_invoice_for_service',{p_service_id:service.id,p_due_on:service.dueRaw||null}).then(({error})=>{
+  if(error)return toast(`Could not issue invoice: ${error.message}`,true);
+  toast('Invoice issued');
+  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
+ if(b.dataset.toggleService){
+  const service=services[Number(b.dataset.toggleService)];
+  if(!service?.id||!supabase)return;
+  supabase.from('services').update({active:!service.active}).eq('id',service.id).then(({error})=>{
+  if(error)return toast(`Could not update service: ${error.message}`,true);
+  toast(service.active?'Service deactivated':'Service reactivated');
+  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
+ if(b.dataset.serviceRemove){
+  const service=services[Number(b.dataset.serviceRemove)];
+  if(!service?.id||!supabase)return;
+  if(!confirm(`Remove ${service.name}?`))return;
+  supabase.from('services').delete().eq('id',service.id).then(({error})=>{
+  if(error)return toast(`Could not remove service: ${error.message}`,true);
+  toast('Service removed');
+  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
  if(b.dataset.method){method=b.dataset.method;return render()}
  if(b.dataset.go){pop('notes',false);pop('hits',false);$('q').value=''}
  if(b.id==='eye'){const i=$('lp'),show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Hide password':'Show password');return}
@@ -356,7 +426,7 @@ document.addEventListener('click',e=>{
   if(!x)return;
   if(role==='admin'){
    if(!supabase||!x.id)return toast('This service is not available for real invoicing.',true);
-   supabase.rpc('create_invoice_for_service',{p_service_id:x.id,p_due_on:x.due.length===10?x.due:null}).then(({error})=>{
+   supabase.rpc('create_invoice_for_service',{p_service_id:x.id,p_due_on:x.dueRaw||null}).then(({error})=>{
     if(error)return toast(`Could not issue invoice: ${error.message}`,true);
     toast('Invoice issued');
     loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
@@ -402,6 +472,35 @@ document.addEventListener('submit',async e=>{
    profile.autoCharge=enabled;
    toast(enabled?'Automatic charging enabled':'Automatic charging disabled');
   }catch(err){toast(err.message,true)}
+ }
+ else if(f.id==='addWebsite'){
+  if(role!=='admin'||!supabase)return toast('Administrator access is required.',true);
+  const name=d.name.trim(),url=d.url.trim(),clientId=d.client_id;
+  if(name.length<2||!clientId||!/^https:\/\//i.test(url))return toast('Select a client and enter a valid HTTPS website.',true);
+  const {error}=await supabase.from('websites').insert({client_id:clientId,name,url,status:'unknown',checked_at:null,check_message:null});
+  if(error)return toast(`Could not add website: ${error.message}`,true);
+  f.reset();toast('Website added');
+  await loadRealData();
+ }
+ else if(f.id==='addService'){
+  if(role!=='admin'||!supabase)return toast('Administrator access is required.',true);
+  const amount=Number(d.amount);
+  const amountMinor=Math.round(amount*100);
+  if(!Number.isSafeInteger(amountMinor)||amountMinor<=0)return toast('Enter a valid service price.',true);
+  if(!d.client_id||!d.name.trim()||!d.next_due_on)return toast('Complete the service details.',true);
+  const {error}=await supabase.from('services').insert({
+   client_id:d.client_id,
+   website_id:d.website_id||null,
+   name:d.name.trim(),
+   amount_minor:amountMinor,
+   currency:'GHS',
+   billing_interval:d.billing_interval,
+   next_due_on:d.next_due_on,
+   active:true
+  });
+  if(error)return toast(`Could not add service: ${error.message}`,true);
+  f.reset();toast('Service added');
+  await loadRealData();
  }
  else if(f.id==='payForm'){
   const x=services[cart];
