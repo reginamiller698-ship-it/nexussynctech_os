@@ -508,7 +508,8 @@ function enhanceCustomSelects(root=document){
     item.dataset.value=option.value;
     item.disabled=option.disabled;
     item.addEventListener('click',event=>{
-     event.preventPropagation();
+     event.stopPropagation();
+     event.stopImmediatePropagation();
      if(option.disabled)return;
      select.value=option.value;
      select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -524,7 +525,8 @@ function enhanceCustomSelects(root=document){
   sync();
   select.addEventListener('change',sync);
   trigger.addEventListener('click',event=>{
-   event.preventPropagation();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
    const willOpen=menu.hidden;
    document.querySelectorAll('.custom-select.open').forEach(open=>{
     open.classList.remove('open');
@@ -543,7 +545,7 @@ function enhanceCustomSelects(root=document){
   });
   trigger.addEventListener('keydown',event=>{
    if(event.key==='ArrowDown'||event.key==='Enter'||event.key===' '){
-    event.preventPropagation();
+    event.stopPropagation();
     event.preventDefault();
     menu.hidden=false;
     wrapper.classList.add('open');
@@ -554,7 +556,7 @@ function enhanceCustomSelects(root=document){
   });
   menu.addEventListener('keydown',event=>{
    if(event.key==='Escape'){
-    event.preventPropagation();
+    event.stopPropagation();
     menu.hidden=true;
     wrapper.classList.remove('open');
     trigger.setAttribute('aria-expanded','false');
@@ -563,6 +565,7 @@ function enhanceCustomSelects(root=document){
   });
  });
 }
+ window.enhanceCustomSelects=enhanceCustomSelects;
 document.addEventListener('click',event=>{
  if(!event.target.closest('.custom-select')){
   document.querySelectorAll('.custom-select.open').forEach(open=>{
