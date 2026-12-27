@@ -38,6 +38,7 @@ section{padding:26px}.stack{display:grid;gap:20px}
 .tag.bad{border-color:#f08b8b;color:#f08b8b}.tag.ok{border-color:#86d3a4;color:#86d3a4}
 input,select{background:var(--black);border:1px solid var(--line);border-radius:99px;padding:10px 16px;min-width:0;flex:1}
 form{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+form label{display:grid;gap:6px;color:var(--mute);font-size:12px}
 @media(max-width:900px){.app,.cols{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}nav{display:flex;overflow-x:auto}nav button{white-space:nowrap}.hero{padding:28px}header{border-radius:24px}}
 .brand{display:flex;align-items:center;gap:10px;letter-spacing:0;font-size:16px}i{font-style:normal}
 .logo,.av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:var(--black);border:1px solid var(--line);font-size:13px;font-weight:800}
@@ -269,6 +270,10 @@ const box=(title,sub,body)=>`<section><h2>${title}</h2><small>${sub}</small>${bo
 const row=(a,b,c,n='Services')=>`<div class="row"><div class="lead"><span class="badge">${ic(n)}</span><div><b>${a}</b><br><small>${b}</small></div></div><div>${c}</div></div>`;
 const serviceRows=()=>services.map((s,i)=>row(s.name,`${money(s.price)} per ${s.per}. Due ${s.due}`,
  tag(s.status)+(s.status==='Due'?` <button data-pay="${i}">${role==='admin'?'Record payment':'Pay now'}</button>`:''))).join('');
+const renewalRows=()=>services.map((s,i)=>{
+ const actions=role==='admin'?` <button data-issue-invoice="${i}">Issue invoice</button> <button data-set-expiry="${i}">Set expiry</button>`:'';
+ return row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Renewal date: ${s.due}`,tag(s.status)+actions);
+}).join('');
 const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
  tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
@@ -295,7 +300,7 @@ const views={
   const stats=(role==='admin'?[['Clients',clients.length],['Websites',sites.length]]:[['Your websites',sites.length]])
   .concat([['Services',services.length],['Outstanding',money(due)],['Yearly cost',money(annualCost)]]);
   return `<div class="hero"><div><small>Thursday, December 24</small><h1>Welcome back, ${role==='admin'?'Nexus':'Client'}</h1><small>${role==='admin'?'Clients, renewals and website status in one place.':'Your website, services and renewal dates.'}</small></div><button class="primary" data-go="Services">View renewals</button></div>
-  <div class="cols"><div class="stack">${box('At a glance','Current position',`<div class="stats">${stats.map(([k,v])=>`<div class="tile"><span class="badge">${ic(/Client/.test(k)?'Clients':/ebsite/.test(k)?'Websites':k==='Services'?'Services':k==='Outstanding'?'Payments':'clock')}</span><small>${k}</small><b>${v}</b></div>`).join('')}</div>`)}${box('Renewals','Hosting and domain',serviceRows())}</div>
+  <div class="cols"><div class="stack">${box('At a glance','Current position',`<div class="stats">${stats.map(([k,v])=>`<div class="tile"><span class="badge">${ic(/Client/.test(k)?'Clients':/ebsite/.test(k)?'Websites':k==='Services'?'Services':k==='Outstanding'?'Payments':'clock')}</span><small>${k}</small><b>${v}</b></div>`).join('')}</div>`)}${box('Renewals','Hosting and domain',renewalRows())}</div>
   <div class="stack">${box('Quick access','Jump to a section',['Websites','Services','Payments'].concat(role==='admin'?['Clients']:[]).map(p=>`<button class="quick" data-go="${p}"><span class="badge">${ic(p)}</span>${p}</button>`).join(''))}${box('Website status','Latest check',siteRows())}${box('Recent activity','This session',log.slice(-4).reverse().map(t=>`<div class="row">${esc(t)}</div>`).join(''))}</div></div>`},
  Clients:()=>box('Clients','Businesses you manage',clients.map(c=>row(esc(c.name),esc(c.email),tag('Active'),'Clients')).join('')+
   `<form id="add"><input name="name" required placeholder="Business name" aria-label="Business name"><input name="email" type="email" required placeholder="Login email" aria-label="Login email"><button class="primary">Add client</button></form>`),
@@ -313,11 +318,10 @@ const views={
    <input name="name" required maxlength="120" placeholder="Service name" aria-label="Service name">
    <input name="amount" type="number" min="0.01" step="0.01" required placeholder="Price in GHS" aria-label="Price in Ghana cedis">
    <select name="billing_interval" required aria-label="Billing interval"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select>
-   <input name="next_due_on" type="date" required aria-label="Next due date">
-   <input name="expires_on" type="date" required aria-label="Service expiration date">
+   <label>Renewal date<input name="next_due_on" type="date" required aria-label="Renewal date"></label>
    <button class="primary">Add service</button>
   </form>`:'')+
-  services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Due ${s.due} · Expires ${s.expires}`,
+  services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Renewal date: ${s.due}${s.expiresRaw?` · Expires ${s.expires}`:''}`,
    tag(s.status)+(role==='admin'&&s.status!=='Expired'?` <button data-issue-invoice="${i}">Issue invoice</button>`:'')+(role==='admin'?` <button data-set-expiry="${i}">Set expiry</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
  Payments:()=>box('Payments','Recorded payments',payments.length?payments.map(p=>row(p.name,money(p.price)+' on 24 Dec 2026',tag(p.state)+(role==='admin'&&p.state!=='Paid'?` <button data-ok="${payments.indexOf(p)}">Confirm</button>`:''),'Payments')).join(''):'<div class="row">No payments yet. Record one from Services.</div>')
 };
@@ -622,8 +626,7 @@ document.addEventListener('submit',async e=>{
   const amount=Number(d.amount);
   const amountMinor=Math.round(amount*100);
   if(!Number.isSafeInteger(amountMinor)||amountMinor<=0)return toast('Enter a valid service price.',true);
-  if(!d.client_id||!d.name.trim()||!d.next_due_on||!d.expires_on)return toast('Complete the service details, including the expiry date.',true);
-  if(d.expires_on<d.next_due_on)return toast('The expiry date must be on or after the next due date.',true);
+  if(!d.client_id||!d.name.trim()||!d.next_due_on)return toast('Complete the service details, including the renewal date.',true);
   const {error}=await supabase.from('services').insert({
    client_id:d.client_id,
    website_id:d.website_id||null,
@@ -632,7 +635,7 @@ document.addEventListener('submit',async e=>{
    currency:'GHS',
    billing_interval:d.billing_interval,
    next_due_on:d.next_due_on,
-   expires_on:d.expires_on,
+   expires_on:null,
    active:true
   });
   if(error)return toast(`Could not add service: ${error.message}`,true);

@@ -345,17 +345,9 @@ function App() {
       currency: 'GHS' as const,
       billing_interval: formValue(form, 'billing_interval') as Service['billing_interval'],
       next_due_on: formValue(form, 'next_due_on'),
-      expires_on: formValue(form, 'expires_on'),
+      expires_on: null,
       active: true,
     };
-    if (!values.expires_on) {
-      setError('Set a service expiration date.');
-      return;
-    }
-    if (values.expires_on < values.next_due_on) {
-      setError('The expiration date must be on or after the next due date.');
-       return;
-    }
     await runAction(async () => {
       const { error: insertError } = await client.from('services').insert(values);
       if (insertError) throw new Error(`Could not add service: ${insertError.message}`);
@@ -783,8 +775,7 @@ function App() {
                   <label>Service name<input name="name" minLength={2} maxLength={120} required placeholder="Backend hosting" /></label>
                   <label>Price per period (GHS)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="90.00" /></label>
                   <label>Billing interval<select name="billing_interval" required defaultValue="monthly"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select></label>
-                  <label>Next renewal date<input name="next_due_on" type="date" required /></label>
-                  <label>Service expiry date<input name="expires_on" type="date" required /></label>
+                  <label>Renewal date<input name="next_due_on" type="date" required /></label>
                   <button className="button primary" type="submit" disabled={saving || clients.length === 0}>Add service</button>
                 </form>
               )}
@@ -907,7 +898,7 @@ function ServiceRows({ services, clients, onIssue, onToggle, onSetExpiry, isAdmi
     <div className="record-list">
       {services.length ? services.map((service) => (
         <article className="record-row" key={service.id}>
-          <span className="record-icon">▤</span><div className="record-main"><b>{service.name}</b><small>{clients.get(service.client_id) ?? 'Client'} · {money(service.amount_minor)} / {service.billing_interval} · Due {shortDate(service.next_due_on)} · Expires {shortDate(service.expires_on)}</small></div>
+          <span className="record-icon">▤</span><div className="record-main"><b>{service.name}</b><small>{clients.get(service.client_id) ?? 'Client'} · {money(service.amount_minor)} / {service.billing_interval} · Renewal date: {shortDate(service.next_due_on)}{service.expires_on ? ` · Expiry: ${shortDate(service.expires_on)}` : ''}</small></div>
           <StatusPill status={!service.active ? 'Inactive' : service.expires_on && service.expires_on <= new Date().toISOString().slice(0, 10) ? 'Expired' : 'Active'} />
           {isAdmin && service.active && !(service.expires_on && service.expires_on <= new Date().toISOString().slice(0, 10)) && <button className="button subtle" type="button" disabled={saving} onClick={() => void onIssue(service)}>Issue invoice</button>}
           {isAdmin && <button className="button subtle" type="button" disabled={saving} onClick={() => void onSetExpiry(service)}>Set expiry</button>}
