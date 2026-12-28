@@ -112,6 +112,14 @@ export type Database = {
         Args: { p_service_id: string; p_due_on?: string };
         Returns: Invoice[];
       };
+      delete_service_as_admin: {
+        Args: { p_service_id: string };
+        Returns: undefined;
+      };
+      delete_client_as_admin: {
+        Args: { p_client_id: string };
+        Returns: undefined;
+      };
       create_pending_payment: {
         Args: { p_user_id: string; p_invoice_id: string; p_reference: string };
         Returns: string;

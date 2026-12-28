@@ -367,20 +367,20 @@ function App() {
     }, `Invoice issued for ${service.name}.`);
   }
 
-    async function toggleService(service: Service): Promise<void> {
-      const client = supabase;
-      if (!client) return;
-      await runAction(async () => {
-        const { data, error: updateError } = await client
-          .from('services')
-          .update({ active: !service.active })
-          .eq('id', service.id)
-          .select('id')
-          .maybeSingle();
-        if (updateError) throw new Error(`Could not update service: ${updateError.message}`);
-        if (!data) throw new Error('This service could not be updated.');
-      }, `${service.name} ${service.active ? 'deactivated' : 'reactivated'}.`);
-    }
+  async function toggleService(service: Service): Promise<void> {
+    const client = supabase;
+    if (!client) return;
+    await runAction(async () => {
+      const { data, error: updateError } = await client
+        .from('services')
+        .update({ active: !service.active })
+        .eq('id', service.id)
+        .select('id')
+        .maybeSingle();
+      if (updateError) throw new Error(`Could not update service: ${updateError.message}`);
+      if (!data) throw new Error('This service could not be updated.');
+    }, `${service.name} ${service.active ? 'deactivated' : 'reactivated'}.`);
+  }
 
     async function setServiceExpiry(service: Service): Promise<void> {
       const client = supabase;
@@ -430,8 +430,16 @@ function App() {
     const supabaseClient = supabase;
     if (!supabaseClient || !window.confirm(`Remove ${client.name} and all linked records?`)) return;
     await runAction(async () => {
-      const { error: deleteError } = await supabaseClient.from('clients').delete().eq('id', client.id);
-      if (deleteError) throw new Error(`Could not remove client: ${deleteError.message}`);
+      const { error: deleteError } = await supabaseClient.rpc('delete_client_as_admin', { p_client_id: client.id });
+      if (deleteError) {
+        if (deleteError.message.includes('paid client history')) {
+          throw new Error('Paid client invoices and payment history are preserved; this client cannot be deleted.');
+        }
+        if (deleteError.message.includes('unresolved payment attempts')) {
+          throw new Error('This client has an unresolved payment attempt. Verify or wait for it before deleting.');
+        }
+        throw new Error(`Could not remove client: ${deleteError.message}`);
+      }
     }, 'Client removed.');
   }
 
@@ -451,6 +459,23 @@ function App() {
         .eq('status', 'open');
       if (deleteError) throw new Error(`Could not remove invoice: ${deleteError.message}`);
     }, 'Invoice removed.');
+  }
+
+  async function removeService(service: Service): Promise<void> {
+    const client = supabase;
+    if (!client || !window.confirm(`Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`)) return;
+    await runAction(async () => {
+      const { error: deleteError } = await client.rpc('delete_service_as_admin', { p_service_id: service.id });
+      if (deleteError) {
+        if (deleteError.message.includes('paid service history')) {
+          throw new Error('Paid service history is preserved and cannot be deleted.');
+        }
+        if (deleteError.message.includes('unresolved payment attempts')) {
+          throw new Error('This service has an unresolved payment attempt. Verify or wait for it before deleting.');
+        }
+        throw new Error(`Could not remove service: ${deleteError.message}`);
+      }
+    }, 'Service removed.');
   }
 
   async function removePayment(payment: Payment): Promise<void> {
@@ -769,7 +794,7 @@ function App() {
                   </section>
                   <section className="panel">
                     <div className="section-heading"><div><p className="eyebrow">RENEWALS</p><h2>Hosting and domain services</h2></div><button className="text-button" type="button" onClick={() => setPage('Services')}>View all</button></div>
-                    <ServiceRows services={services.slice(0, 4)} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} onSetExpiry={setServiceExpiry} isAdmin={isAdmin} saving={saving} />
+                    <ServiceRows services={services.slice(0, 4)} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} onSetExpiry={setServiceExpiry} onRemove={removeService} isAdmin={isAdmin} saving={saving} />
                   </section>
                 </div>
                 <div className="column">
@@ -843,7 +868,7 @@ function App() {
                 </form>
               )}
               <div className="record-list">
-                {services.length ? <ServiceRows services={services} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} onSetExpiry={setServiceExpiry} isAdmin={isAdmin} saving={saving} /> : <EmptyState title="No services recorded" detail={isAdmin ? 'Add a hosting or domain service above.' : 'Your administrator has not added a service yet.'} />}
+                {services.length ? <ServiceRows services={services} clients={clientNames} onIssue={issueInvoice} onToggle={toggleService} onSetExpiry={setServiceExpiry} onRemove={removeService} isAdmin={isAdmin} saving={saving} /> : <EmptyState title="No services recorded" detail={isAdmin ? 'Add a hosting or domain service above.' : 'Your administrator has not added a service yet.'} />}
               </div>
             </PageSection>
           )}
@@ -952,12 +977,13 @@ function WebsiteRows({ websites, clients, onCheck, onSetStatus, onRemove, isAdmi
   );
 }
 
-function ServiceRows({ services, clients, onIssue, onToggle, onSetExpiry, isAdmin, saving }: {
+function ServiceRows({ services, clients, onIssue, onToggle, onSetExpiry, onRemove, isAdmin, saving }: {
   services: Service[];
   clients: Map<string, string>;
   onIssue: (service: Service) => Promise<void>;
   onToggle: (service: Service) => Promise<void>;
   onSetExpiry: (service: Service) => Promise<void>;
+  onRemove: (service: Service) => Promise<void>;
   isAdmin: boolean;
   saving: boolean;
 }) {
@@ -970,6 +996,7 @@ function ServiceRows({ services, clients, onIssue, onToggle, onSetExpiry, isAdmi
           {isAdmin && service.active && !(service.expires_on && service.expires_on <= new Date().toISOString().slice(0, 10)) && <button className="button subtle" type="button" disabled={saving} onClick={() => void onIssue(service)}>Issue invoice</button>}
           {isAdmin && <button className="button subtle" type="button" disabled={saving} onClick={() => void onSetExpiry(service)}>Set expiry</button>}
           {isAdmin && <button className="button subtle" type="button" disabled={saving} onClick={() => void onToggle(service)}>{service.active ? 'Deactivate' : 'Reactivate'}</button>}
+          {isAdmin && <button className="icon-button remove-button" type="button" aria-label={`Remove ${service.name}`} disabled={saving} onClick={() => void onRemove(service)}>×</button>}
         </article>
       )) : <EmptyState title="No services recorded" detail="Service records will appear here when added." />}
     </div>

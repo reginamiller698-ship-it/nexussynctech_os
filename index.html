@@ -414,8 +414,8 @@ document.addEventListener('click',e=>{
   const client=clients[Number(b.dataset.clientRemove)];
   if(!client?.id||!supabase)return;
   if(!confirm(`Remove ${client.name} and all linked websites, services, invoices, and payments?`))return;
-  supabase.from('clients').delete().eq('id',client.id).then(({error})=>{
-   if(error)return toast(`Could not remove client: ${error.message}`,true);
+  supabase.rpc('delete_client_as_admin',{p_client_id:client.id}).then(({error})=>{
+   if(error)return toast(error.message.includes('paid client history')?'Paid client invoices and payment history are preserved; this client cannot be deleted.':error.message.includes('unresolved payment attempts')?'This client has an unresolved payment attempt. Verify or wait for it before deleting.':`Could not remove client: ${error.message}`,true);
    toast('Client removed');
    loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
   });
@@ -500,9 +500,9 @@ document.addEventListener('click',e=>{
  if(b.dataset.serviceRemove){
   const service=services[Number(b.dataset.serviceRemove)];
   if(!service?.id||!supabase)return;
-  if(!confirm(`Remove ${service.name}?`))return;
-  supabase.from('services').delete().eq('id',service.id).then(({error})=>{
-  if(error)return toast(`Could not remove service: ${error.message}`,true);
+  if(!confirm(`Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`))return;
+  supabase.rpc('delete_service_as_admin',{p_service_id:service.id}).then(({error})=>{
+  if(error)return toast(error.message.includes('paid service history')?'Paid service history is preserved and cannot be deleted.':error.message.includes('unresolved payment attempts')?'This service has an unresolved payment attempt. Verify or wait for it before deleting.':`Could not remove service: ${error.message}`,true);
   toast('Service removed');
   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
   });
