@@ -85,9 +85,29 @@ function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [serviceClientId, setServiceClientId] = useState('');
+  const [confirmation, setConfirmation] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+  } | null>(null);
   const [clock, setClock] = useState(() => new Date());
   const searchRef = useRef<HTMLInputElement>(null);
   const callbackHandled = useRef(false);
+  const confirmationResolver = useRef<((confirmed: boolean) => void) | null>(null);
+
+  function requestConfirmation(title: string, message: string, confirmLabel: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      confirmationResolver.current = resolve;
+      setConfirmation({ title, message, confirmLabel });
+    });
+  }
+
+  function resolveConfirmation(confirmed: boolean): void {
+    const resolve = confirmationResolver.current;
+    confirmationResolver.current = null;
+    setConfirmation(null);
+    resolve?.(confirmed);
+  }
 
   useEffect(() => {
     const finishBoot = () => setBooting(false);
@@ -428,7 +448,11 @@ function App() {
 
   async function removeClient(client: Client): Promise<void> {
     const supabaseClient = supabase;
-    if (!supabaseClient || !window.confirm(`Remove ${client.name} and all linked records?`)) return;
+    if (!supabaseClient || !(await requestConfirmation(
+      'Remove client',
+      `Remove ${client.name} and all linked records?`,
+      'Remove client',
+    ))) return;
     await runAction(async () => {
       const { error: deleteError } = await supabaseClient.rpc('delete_client_as_admin', { p_client_id: client.id });
       if (deleteError) {
@@ -450,7 +474,11 @@ function App() {
       setError('Paid invoices are preserved and cannot be removed.');
       return;
     }
-    if (!window.confirm(`Remove invoice ${invoice.id.slice(0, 8)}?`)) return;
+    if (!(await requestConfirmation(
+      'Remove invoice',
+      `Remove invoice ${invoice.id.slice(0, 8)}?`,
+      'Remove invoice',
+    ))) return;
     await runAction(async () => {
       const { error: deleteError } = await supabaseClient
         .from('invoices')
@@ -463,7 +491,11 @@ function App() {
 
   async function removeService(service: Service): Promise<void> {
     const client = supabase;
-    if (!client || !window.confirm(`Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`)) return;
+    if (!client || !(await requestConfirmation(
+      'Remove service',
+      `Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`,
+      'Remove service',
+    ))) return;
     await runAction(async () => {
       const { error: deleteError } = await client.rpc('delete_service_as_admin', { p_service_id: service.id });
       if (deleteError) {
@@ -485,7 +517,11 @@ function App() {
       setError('Paid payment records are preserved and cannot be removed.');
       return;
     }
-    if (!window.confirm(`Remove payment ${payment.reference}?`)) return;
+    if (!(await requestConfirmation(
+      'Remove payment',
+      `Remove payment ${payment.reference}?`,
+      'Remove payment',
+    ))) return;
     await runAction(async () => {
       const { error: deleteError } = await supabaseClient
         .from('payments')
@@ -516,7 +552,11 @@ function App() {
 
   async function removeWebsite(website: Website): Promise<void> {
     const client = supabase;
-    if (!client || !window.confirm(`Remove ${website.name} from the portal?`)) return;
+    if (!client || !(await requestConfirmation(
+      'Remove website',
+      `Remove ${website.name} from the portal?`,
+      'Remove website',
+    ))) return;
     await runAction(async () => {
       const { error: deleteError } = await client.from('websites').delete().eq('id', website.id);
       if (deleteError) throw new Error(`Could not remove website: ${deleteError.message}`);
@@ -928,6 +968,34 @@ function App() {
           )}
         </div>
       </main>
+      {confirmation && (
+        <div
+          className="confirmation-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) resolveConfirmation(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') resolveConfirmation(false);
+          }}
+        >
+          <section
+            className="confirmation-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="confirmation-title"
+            aria-describedby="confirmation-message"
+          >
+            <span className="confirmation-mark" aria-hidden="true">!</span>
+            <p className="eyebrow">CONFIRM ACTION</p>
+            <h2 id="confirmation-title">{confirmation.title}</h2>
+            <p id="confirmation-message">{confirmation.message}</p>
+            <div className="confirmation-actions">
+              <button className="button subtle" type="button" autoFocus onClick={() => resolveConfirmation(false)}>Cancel</button>
+              <button className="button danger" type="button" onClick={() => resolveConfirmation(true)}>{confirmation.confirmLabel}</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -190,6 +190,16 @@ kbd { padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; color
 .alert.success { border-color: rgba(145,224,173,.25); background: rgba(22,72,43,.24); color: #b6f1c8; }
 .alert.warning { border-color: rgba(244,207,126,.3); background: rgba(93,69,22,.22); color: #f6dfa8; }
 .alert button { flex: none; border: 0; background: transparent; color: inherit; font-size: 18px; cursor: pointer; }
+.confirmation-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(0,0,0,.76); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.confirmation-dialog { display: grid; width: min(440px,100%); gap: 12px; padding: 25px; border: 1px solid rgba(255,255,255,.16); border-radius: 24px; background: linear-gradient(150deg,#1b1b1e,#0c0c0e); box-shadow: inset 0 1px rgba(255,255,255,.06),0 28px 90px rgba(0,0,0,.72); }
+.confirmation-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(255,158,158,.34); border-radius: 14px; background: rgba(255,158,158,.08); color: #ffb0b0; font-size: 20px; font-weight: 800; }
+.confirmation-dialog .eyebrow { margin: 3px 0 -7px; }
+.confirmation-dialog h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.confirmation-dialog > p:last-of-type { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.confirmation-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 9px; }
+.confirmation-actions .button { min-height: 40px; }
+.button.danger { border-color: rgba(255,158,158,.34); background: #6c2525; color: #ffe3e3; }
+.button.danger:hover { border-color: rgba(255,158,158,.55); background: #853131; }
 .refresh-indicator { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
 .spinner { width: 23px; height: 23px; border: 2px solid var(--line-strong); border-top-color: #efeff2; border-radius: 50%; animation: spin .8s linear infinite; }
 .spinner.small { width: 14px; height: 14px; }

@@ -85,6 +85,17 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:grid;gap:10px;width:min(340px,calc(100% - 32px))}
 .toast{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--black);border:1px solid var(--line);border-left:4px solid #86d3a4;border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px #000a}
 .toast.err{border-left-color:#f08b8b}.toast button{padding:2px 10px}
+.confirm-dialog{width:min(440px,calc(100% - 32px));max-width:none;padding:0;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(150deg,#1b1b1e,#0c0c0e);color:var(--text);box-shadow:0 28px 90px #000c}
+.confirm-dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+.confirm-content{display:grid;gap:13px;padding:25px}
+.confirm-mark{display:grid;width:42px;height:42px;place-items:center;border:1px solid #f08b8b55;border-radius:14px;background:#f08b8b14;color:#ffb0b0;font-size:20px;font-weight:800}
+.confirm-content h2{font-size:19px;letter-spacing:-.02em}
+.confirm-content p{color:var(--mute);font-size:13px;line-height:1.6}
+.confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:7px}
+.confirm-actions button{min-height:40px;padding:9px 15px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--text);font-weight:700;cursor:pointer}
+.confirm-actions button:hover{background:#ffffff12}
+.confirm-actions .confirm-danger{border-color:#ff9e9e55;background:#6c2525;color:#ffe3e3}
+.confirm-actions .confirm-danger:hover{background:#853131}
 .methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}.methods button{border-radius:16px;padding:16px}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 body{background:radial-gradient(900px 500px at 15% 0,#34343a,transparent 70%),radial-gradient(800px 600px at 100% 40%,#222227,transparent 70%),#0b0b0c;background-attachment:fixed}
@@ -284,6 +295,49 @@ const invoicesForDisplay=()=>invoices;
 const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
  tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button data-site-status="${i}" data-status="online">Set online</button> <button class="tag bad" data-site-status="${i}" data-status="offline">Set offline</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
+function confirmAction(message,title='Confirm action',confirmLabel='Continue'){
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');
+  dialog.className='confirm-dialog';
+  const content=document.createElement('div');
+  content.className='confirm-content';
+  const mark=document.createElement('span');
+  mark.className='confirm-mark';
+  mark.setAttribute('aria-hidden','true');
+  mark.textContent='!';
+  const heading=document.createElement('h2');
+  heading.textContent=title;
+  const description=document.createElement('p');
+  description.textContent=message;
+  const actions=document.createElement('div');
+  actions.className='confirm-actions';
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.textContent='Cancel';
+  cancel.addEventListener('click',()=>dialog.close('cancel'));
+  const proceed=document.createElement('button');
+  proceed.type='button';
+  proceed.className='confirm-danger';
+  proceed.textContent=confirmLabel;
+  proceed.addEventListener('click',()=>dialog.close('confirm'));
+  actions.append(cancel,proceed);
+  content.append(mark,heading,description,actions);
+  dialog.append(content);
+  dialog.setAttribute('aria-labelledby','confirmation-title');
+  dialog.setAttribute('aria-describedby','confirmation-description');
+  heading.id='confirmation-title';
+  description.id='confirmation-description';
+  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close('cancel')});
+  dialog.addEventListener('close',()=>{
+   const accepted=dialog.returnValue==='confirm';
+   dialog.remove();
+   resolve(accepted);
+  },{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+  cancel.focus();
+ });
+}
 function showAuthLinkError(){
  const params=new URLSearchParams(location.hash.slice(1));
  const code=params.get('error_code');
@@ -360,7 +414,7 @@ function render(){
  $('notes').innerHTML=open.map(x=>`<button data-go="Services"><b>${x.name}</b><br><small>${x.status}, ${money(x.price)}, ${x.due}</small></button>`).join('')||'<p>No notifications.</p>';
  enhanceCustomSelects();
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const b=e.target.closest('button');
  if(!e.target.closest('.bellwrap'))pop('notes',false);
  if(!e.target.closest('.search'))pop('hits',false);
@@ -410,7 +464,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.siteRemove){
   const site=sites[Number(b.dataset.siteRemove)];
   if(!site?.id||!supabase)return;
-  if(!confirm(`Remove ${site.name}?`))return;
+  if(!await confirmAction(`Remove ${site.name}?`,'Remove website','Remove'))return;
   supabase.from('websites').delete().eq('id',site.id).then(({error})=>{
   if(error)return toast(`Could not remove website: ${error.message}`,true);
   toast('Website removed');
@@ -421,7 +475,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.clientRemove){
   const client=clients[Number(b.dataset.clientRemove)];
   if(!client?.id||!supabase)return;
-  if(!confirm(`Remove ${client.name} and all linked websites, services, invoices, and payments?`))return;
+  if(!await confirmAction(`Remove ${client.name} and all linked websites, services, invoices, and payments?`,'Remove client','Remove client'))return;
   supabase.rpc('delete_client_as_admin',{p_client_id:client.id}).then(({error})=>{
    if(error)return toast(error.message.includes('paid client history')?'Paid client invoices and payment history are preserved; this client cannot be deleted.':error.message.includes('unresolved payment attempts')?'This client has an unresolved payment attempt. Verify or wait for it before deleting.':`Could not remove client: ${error.message}`,true);
    toast('Client removed');
@@ -432,7 +486,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.invoiceRemove){
   const invoice=invoices[Number(b.dataset.invoiceRemove)];
   if(!invoice?.id||!supabase)return;
-  if(!confirm(`Remove ${invoice.reference}? Paid invoices cannot be removed.`))return;
+  if(!await confirmAction(`Remove ${invoice.reference}? Paid invoices cannot be removed.`,'Remove invoice','Remove invoice'))return;
   supabase.from('invoices').select('status').eq('id',invoice.id).maybeSingle().then(async ({data,error})=>{
    if(error)return toast(`Could not verify invoice: ${error.message}`,true);
    if(data?.status==='paid')return toast('Paid invoices are preserved and cannot be removed.',true);
@@ -447,7 +501,7 @@ document.addEventListener('click',e=>{
   const payment=payments[Number(b.dataset.paymentRemove)];
   if(!payment?.id||!supabase)return;
   if(payment.state==='Paid')return toast('Paid payment records are preserved and cannot be removed.',true);
-  if(!confirm(`Remove payment ${payment.name}?`))return;
+  if(!await confirmAction(`Remove payment ${payment.name}?`,'Remove payment','Remove payment'))return;
   supabase.from('payments').delete().eq('reference',payment.id).neq('status','paid').then(({error})=>{
    if(error)return toast(`Could not remove payment: ${error.message}`,true);
    toast('Payment record removed');
@@ -508,7 +562,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.serviceRemove){
   const service=services[Number(b.dataset.serviceRemove)];
   if(!service?.id||!supabase)return;
-  if(!confirm(`Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`))return;
+  if(!await confirmAction(`Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`,'Remove service','Remove service'))return;
   supabase.rpc('delete_service_as_admin',{p_service_id:service.id}).then(({error})=>{
   if(error)return toast(error.message.includes('paid service history')?'Paid service history is preserved and cannot be deleted.':error.message.includes('unresolved payment attempts')?'This service has an unresolved payment attempt. Verify or wait for it before deleting.':`Could not remove service: ${error.message}`,true);
   toast('Service removed');
