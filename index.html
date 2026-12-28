@@ -227,6 +227,7 @@ let sites=[];
 let services=[];
 let payments=[];
 let cards=[];
+let invoices=[];
 const formatDate=value=>value?new Date(value.length===10?`${value}T00:00:00`:value).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'}):'Not set';
 async function loadRealData(){
  if(!supabase||!session)return;
@@ -254,6 +255,10 @@ async function loadRealData(){
  }else cards=[];
  sites=(websiteResult.data||[]).map(s=>({id:s.id,name:s.name,url:s.url,status:s.status==='online'?'Online':s.status==='offline'?'Offline':'Unknown',checked:s.checked_at?new Date(s.checked_at).toLocaleString('en-GH'):'Not checked yet'}));
  const openInvoiceMap=new Map((invoiceResult.data||[]).filter(i=>i.status==='open').map(i=>[i.service_id,i]));
+ invoices=(invoiceResult.data||[]).map(invoice=>{
+  const service=serviceResult.data?.find(s=>s.id===invoice.service_id);
+  return {id:invoice.id,name:service?.name||'Service invoice',amountMinor:invoice.amount_minor,due:formatDate(invoice.due_on),status:invoice.status==='paid'?'Paid':invoice.status==='cancelled'?'Cancelled':'Due',serviceId:invoice.service_id,reference:`INV-${invoice.id.slice(0,8).toUpperCase()}`};
+ });
  services=(serviceResult.data||[]).map(s=>{
   const invoice=openInvoiceMap.get(s.id);
   const client=clients.find(c=>c.id===s.client_id);
@@ -275,6 +280,7 @@ const renewalRows=()=>services.map((s,i)=>{
  const actions=role==='admin'?` <button data-issue-invoice="${i}">Issue invoice</button> <button data-set-expiry="${i}">Set expiry</button>`:'';
  return row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Renewal date: ${s.due}`,tag(s.status)+actions);
 }).join('');
+const invoicesForDisplay=()=>invoices;
 const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
  tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button data-site-status="${i}" data-status="online">Set online</button> <button class="tag bad" data-site-status="${i}" data-status="offline">Set offline</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
@@ -283,7 +289,9 @@ const views={
  Checkout(){const x=services[cart];if(x.status==='Paid')return box('Checkout','Nothing to pay',`<div class="row">${x.name} is already paid.</div>`);
   return box('Checkout',`${x.name}, due ${x.due}`,`<div class="row"><b>Total</b><b>${money(x.price)}</b></div><div class="methods" role="group" aria-label="Payment method">${['MTN MoMo','Telecel Cash','AT Money','Card'].map(m=>`<button data-method="${m}" aria-pressed="${m===method}">${m}</button>`).join('')}</div>
   <form id="payForm" novalidate>${method==='Card'?'<small>Card and mobile-money details are entered on Paystack’s secure checkout page.</small>':'<input name="phone" inputmode="numeric" placeholder="Mobile money number, 10 digits" aria-label="Mobile money number">'}<button class="primary">Pay ${money(x.price)}</button></form><p><small>Payments are securely processed by Paystack.</small></p>`)},
- Invoices:()=>box('Invoices','One for each service period',services.map((x,i)=>row(`INV-2026-00${i+1}`,`${x.name}, ${money(x.price)}, due ${x.due}`,tag(x.status)+(x.status==='Paid'?'':` <button data-pay="${i}">${role==='admin'?'Record payment':'Pay now'}</button>`),'Invoices')).join('')),
+ Invoices:()=>box('Invoices','One for each service period',
+  invoicesForDisplay().map((invoice,i)=>row(invoice.reference||`INV-${i+1}`,`${invoice.name}, ${money(invoice.amountMinor)}, due ${invoice.due}`,
+   tag(invoice.status)+(role==='admin'?` <button class="tag bad" data-invoice-remove="${i}">Remove</button>`:''),'Invoices')).join('')),
  Profile:()=>box('Profile','Your contact details',
   `<form id="prof" novalidate><input name="name" value="${esc(profile.name)}" aria-label="Contact name"><input name="phone" value="${esc(profile.phone)}" placeholder="Phone number" aria-label="Phone number"><button class="primary">Save changes</button></form>`+
   `<section class="panel" style="margin-top:20px"><h2>Automatic payments</h2><small>Card details are tokenized and stored securely by Paystack. A GHS 1.00 verification may be charged when you add a card.</small>`+
@@ -303,7 +311,7 @@ const views={
   return `<div class="hero"><div><small>Thursday, December 24</small><h1>Welcome back, ${role==='admin'?'Nexus':'Client'}</h1><small>${role==='admin'?'Clients, renewals and website status in one place.':'Your website, services and renewal dates.'}</small></div><button class="primary" data-go="Services">View renewals</button></div>
   <div class="cols"><div class="stack">${box('At a glance','Current position',`<div class="stats">${stats.map(([k,v])=>`<div class="tile"><span class="badge">${ic(/Client/.test(k)?'Clients':/ebsite/.test(k)?'Websites':k==='Services'?'Services':k==='Outstanding'?'Payments':'clock')}</span><small>${k}</small><b>${v}</b></div>`).join('')}</div>`)}${box('Renewals','Hosting and domain',renewalRows())}</div>
   <div class="stack">${box('Quick access','Jump to a section',['Websites','Services','Payments'].concat(role==='admin'?['Clients']:[]).map(p=>`<button class="quick" data-go="${p}"><span class="badge">${ic(p)}</span>${p}</button>`).join(''))}${box('Website status','Latest check',siteRows())}${box('Recent activity','This session',log.slice(-4).reverse().map(t=>`<div class="row">${esc(t)}</div>`).join(''))}</div></div>`},
- Clients:()=>box('Clients','Businesses you manage',clients.map(c=>row(esc(c.name),esc(c.email),tag('Active'),'Clients')).join('')+
+ Clients:()=>box('Clients','Businesses you manage',clients.map((c,i)=>row(esc(c.name),esc(c.email),tag('Active')+(role==='admin'?` <button class="tag bad" data-client-remove="${i}">Remove</button>`:''),'Clients')).join('')+
   `<form id="add"><input name="name" required placeholder="Business name" aria-label="Business name"><input name="email" type="email" required placeholder="Login email" aria-label="Login email"><button class="primary">Add client</button></form>`),
  Websites:()=>box('Websites','Availability of each client website',
   (role==='admin'?`<form id="addWebsite" novalidate>
@@ -324,7 +332,7 @@ const views={
   </form>`:'')+
   services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Renewal date: ${s.due}${s.expiresRaw?` · Expires ${s.expires}`:''}`,
    tag(s.status)+(role==='admin'&&s.status!=='Expired'?` <button data-issue-invoice="${i}">Issue invoice</button>`:'')+(role==='admin'?` <button data-set-expiry="${i}">Set expiry</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
- Payments:()=>box('Payments','Recorded payments',payments.length?payments.map(p=>row(p.name,money(p.price)+' on 24 Dec 2026',tag(p.state)+(role==='admin'&&p.state!=='Paid'?` <button data-ok="${payments.indexOf(p)}">Confirm</button>`:''),'Payments')).join(''):'<div class="row">No payments yet. Record one from Services.</div>')
+ Payments:()=>box('Payments','Recorded payments',payments.length?payments.map((p,i)=>row(p.name,money(p.price),tag(p.state)+(role==='admin'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join(''):'<div class="row">No payments yet. Record one from Services.</div>')
 };
 function render(){
  const pages=order.filter(p=>role==='admin'||p!=='Clients');
@@ -399,6 +407,43 @@ document.addEventListener('click',e=>{
   if(error)return toast(`Could not remove website: ${error.message}`,true);
   toast('Website removed');
   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
+ if(b.dataset.clientRemove){
+  const client=clients[Number(b.dataset.clientRemove)];
+  if(!client?.id||!supabase)return;
+  if(!confirm(`Remove ${client.name} and all linked websites, services, invoices, and payments?`))return;
+  supabase.from('clients').delete().eq('id',client.id).then(({error})=>{
+   if(error)return toast(`Could not remove client: ${error.message}`,true);
+   toast('Client removed');
+   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
+ if(b.dataset.invoiceRemove){
+  const invoice=invoices[Number(b.dataset.invoiceRemove)];
+  if(!invoice?.id||!supabase)return;
+  if(!confirm(`Remove ${invoice.reference}? Paid invoices cannot be removed.`))return;
+  supabase.from('invoices').select('status').eq('id',invoice.id).maybeSingle().then(async ({data,error})=>{
+   if(error)return toast(`Could not verify invoice: ${error.message}`,true);
+   if(data?.status==='paid')return toast('Paid invoices are preserved and cannot be removed.',true);
+   const {error:deleteError}=await supabase.from('invoices').delete().eq('id',invoice.id).eq('status','open');
+   if(deleteError)return toast(`Could not remove invoice: ${deleteError.message}`,true);
+   toast('Invoice removed');
+   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  });
+  return
+ }
+ if(b.dataset.paymentRemove){
+  const payment=payments[Number(b.dataset.paymentRemove)];
+  if(!payment?.id||!supabase)return;
+  if(payment.state==='Paid')return toast('Paid payment records are preserved and cannot be removed.',true);
+  if(!confirm(`Remove payment ${payment.name}?`))return;
+  supabase.from('payments').delete().eq('reference',payment.id).neq('status','paid').then(({error})=>{
+   if(error)return toast(`Could not remove payment: ${error.message}`,true);
+   toast('Payment record removed');
+   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
   });
   return
  }

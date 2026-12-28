@@ -190,6 +190,22 @@ begin
   if not found then
     raise exception 'active service not found' using errcode = 'P0001';
   end if;
+
+  if exists (
+    select 1
+    from public.invoices
+    where service_id = v_service.id
+      and status = 'open'
+  ) then
+    return query
+      select *
+      from public.invoices
+      where service_id = v_service.id
+        and status = 'open'
+      limit 1;
+    return;
+  end if;
+
   return query
     insert into public.invoices (client_id, service_id, amount_minor, currency, due_on)
     values (v_service.client_id, v_service.id, v_service.amount_minor, v_service.currency, coalesce(p_due_on, v_service.next_due_on))

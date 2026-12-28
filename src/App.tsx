@@ -426,6 +426,51 @@ function App() {
     }, 'Invoice cancelled.');
   }
 
+  async function removeClient(client: Client): Promise<void> {
+    const supabaseClient = supabase;
+    if (!supabaseClient || !window.confirm(`Remove ${client.name} and all linked records?`)) return;
+    await runAction(async () => {
+      const { error: deleteError } = await supabaseClient.from('clients').delete().eq('id', client.id);
+      if (deleteError) throw new Error(`Could not remove client: ${deleteError.message}`);
+    }, 'Client removed.');
+  }
+
+  async function removeInvoice(invoice: Invoice): Promise<void> {
+    const supabaseClient = supabase;
+    if (!supabaseClient) return;
+    if (invoice.status === 'paid') {
+      setError('Paid invoices are preserved and cannot be removed.');
+      return;
+    }
+    if (!window.confirm(`Remove invoice ${invoice.id.slice(0, 8)}?`)) return;
+    await runAction(async () => {
+      const { error: deleteError } = await supabaseClient
+        .from('invoices')
+        .delete()
+        .eq('id', invoice.id)
+        .eq('status', 'open');
+      if (deleteError) throw new Error(`Could not remove invoice: ${deleteError.message}`);
+    }, 'Invoice removed.');
+  }
+
+  async function removePayment(payment: Payment): Promise<void> {
+    const supabaseClient = supabase;
+    if (!supabaseClient) return;
+    if (payment.status === 'paid') {
+      setError('Paid payment records are preserved and cannot be removed.');
+      return;
+    }
+    if (!window.confirm(`Remove payment ${payment.reference}?`)) return;
+    await runAction(async () => {
+      const { error: deleteError } = await supabaseClient
+        .from('payments')
+        .delete()
+        .eq('id', payment.id)
+        .neq('status', 'paid');
+      if (deleteError) throw new Error(`Could not remove payment: ${deleteError.message}`);
+    }, 'Payment record removed.');
+  }
+
   async function checkWebsite(website: Website): Promise<void> {
     await runAction(async () => {
       const result = await apiPost<CheckResult>('/api/websites/check', { websiteId: website.id });
@@ -759,7 +804,7 @@ function App() {
               <div className="record-list">
                 {clients.length ? clients.map((client) => (
                   <article className="record-row" key={client.id}>
-                    <span className="record-icon">♙</span><div className="record-main"><b>{client.name}</b><small>{client.email}{client.phone ? ` · ${client.phone}` : ''}</small></div><StatusPill status="Active" />
+                    <span className="record-icon">♙</span><div className="record-main"><b>{client.name}</b><small>{client.email}{client.phone ? ` · ${client.phone}` : ''}</small></div><StatusPill status="Active" /><button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removeClient(client)}>Remove</button>
                   </article>
                 )) : <EmptyState title="No clients yet" detail="Invite a client above to start managing real services." />}
               </div>
@@ -811,6 +856,7 @@ function App() {
                     <span className="record-icon">▧</span>
                     <div className="record-main"><b>{serviceNames.get(invoice.service_id) ?? 'Service invoice'}</b><small>{clientNames.get(invoice.client_id) ?? 'Client'} · Due {shortDate(invoice.due_on)} · {money(invoice.amount_minor)}</small></div>
                     <StatusPill status={statusLabel(invoice.status, invoice.due_on)} />
+                    {isAdmin && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removeInvoice(invoice)}>Remove</button>}
                     {invoice.status === 'open' && (isAdmin
                       ? <button className="button subtle" type="button" disabled={saving} onClick={() => void cancelInvoice(invoice)}>Cancel</button>
                       : <button className="button primary" type="button" disabled={saving} onClick={() => void startPayment(invoice)}>Pay now</button>)}
@@ -825,7 +871,7 @@ function App() {
               <div className="record-list">
                 {payments.length ? payments.map((payment) => (
                   <article className="record-row" key={payment.id}>
-                    <span className="record-icon">◫</span><div className="record-main"><b>{invoiceNames.get(payment.invoice_id) ?? 'Service payment'}</b><small>{money(payment.amount_minor)} · {payment.currency} · {payment.paid_at ? `Paid ${relativeDate(payment.paid_at)}` : `Started ${relativeDate(payment.created_at)}`}</small><small className="reference">Ref: {payment.reference}</small></div><StatusPill status={payment.status} />{payment.status === 'pending' && <button className="button subtle" type="button" disabled={saving} onClick={() => void verifyPayment(payment.reference)}>Check status</button>}
+                    <span className="record-icon">◫</span><div className="record-main"><b>{invoiceNames.get(payment.invoice_id) ?? 'Service payment'}</b><small>{money(payment.amount_minor)} · {payment.currency} · {payment.paid_at ? `Paid ${relativeDate(payment.paid_at)}` : `Started ${relativeDate(payment.created_at)}`}</small><small className="reference">Ref: {payment.reference}</small></div><StatusPill status={payment.status} />{payment.status === 'pending' && <button className="button subtle" type="button" disabled={saving} onClick={() => void verifyPayment(payment.reference)}>Check status</button>}{isAdmin && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removePayment(payment)}>Remove</button>}
                   </article>
                 )) : <EmptyState title="No payments recorded" detail="Verified payments will appear here automatically." />}
               </div>
