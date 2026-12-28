@@ -30,8 +30,8 @@ section{padding:26px}.stack{display:grid;gap:20px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin-top:18px}
 .tile,.row{background:var(--tile);border:1px solid var(--line);border-radius:18px;padding:18px}
 .tile{min-width:0}
-.tile b{display:block;max-width:100%;font-size:clamp(22px,2.2vw,30px);line-height:1.15;margin-top:14px;white-space:nowrap}
-@media(max-width:1180px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:clamp(21px,3vw,28px)}}
+.tile b{display:block;max-width:100%;font-size:clamp(17px,1.6vw,23px);line-height:1.2;margin-top:14px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1180px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:clamp(17px,2vw,22px)}}
 @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 .tag{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px}
@@ -284,6 +284,14 @@ const invoicesForDisplay=()=>invoices;
 const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
  tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button data-site-status="${i}" data-status="online">Set online</button> <button class="tag bad" data-site-status="${i}" data-status="offline">Set offline</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
+function showAuthLinkError(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const code=params.get('error_code');
+ if(!code)return;
+ toast(code==='otp_expired'?'This invitation or sign-in link has expired or was already used. Ask the administrator to send a new invitation.':'This sign-in link is invalid or expired. Ask the administrator for a fresh invitation.',true);
+ history.replaceState(null,'',location.pathname+location.search);
+}
+showAuthLinkError();
 const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Profile','Help'];
 const views={
  Checkout(){const x=services[cart];if(x.status==='Paid')return box('Checkout','Nothing to pay',`<div class="row">${x.name} is already paid.</div>`);

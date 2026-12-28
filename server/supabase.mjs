@@ -106,23 +106,44 @@ export function bodyObject(body) {
 }
 
 export function publicAppUrl() {
-  const configured = envFallback([
-    'APP_BASE_URL',
-    'VERCEL_PROJECT_PRODUCTION_URL',
-    'VERCEL_URL',
-  ]);
-  let url;
-  try {
-    url = new URL(/^https?:\/\//.test(configured) ? configured : `https://${configured}`);
-  } catch {
-    throw new HttpError(503, 'APP_BASE_URL must be a valid public URL.');
+  const hosted = process.env.VERCEL_ENV === 'production' || process.env.VERCEL_ENV === 'preview';
+  const isLocalHost = (hostname) => (
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]'
+  );
+  const parse = (configured) => {
+    try {
+      return new URL(/^https?:\/\//.test(configured) ? configured : `https://${configured}`);
+    } catch {
+      throw new HttpError(503, 'APP_BASE_URL must be a valid public URL.');
+    }
+  };
+  const configuredAppUrl = process.env.APP_BASE_URL?.trim();
+
+  if (configuredAppUrl) {
+    const url = parse(configuredAppUrl);
+    if (!hosted || !isLocalHost(url.hostname)) {
+      if (url.protocol !== 'https:' && !isLocalHost(url.hostname)) {
+        throw new HttpError(503, 'APP_BASE_URL must use HTTPS outside local development.');
+      }
+      return url.origin;
+    }
   }
-  if (
-    url.protocol !== 'https:' &&
-    url.hostname !== 'localhost' &&
-    url.hostname !== '127.0.0.1'
-  ) {
-    throw new HttpError(503, 'APP_BASE_URL must use HTTPS outside local development.');
+
+  for (const name of ['VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_URL']) {
+    const configured = process.env[name]?.trim();
+    if (!configured) continue;
+    const url = parse(configured);
+    if (isLocalHost(url.hostname)) continue;
+    if (url.protocol !== 'https:') {
+      throw new HttpError(503, `${name} must use HTTPS.`);
+    }
+    return url.origin;
   }
-  return url.origin;
+
+  throw new HttpError(
+    503,
+    hosted
+      ? 'Set APP_BASE_URL to the public HTTPS address of the deployed portal.'
+      : 'Server configuration is missing APP_BASE_URL or a Vercel deployment URL.',
+  );
 }

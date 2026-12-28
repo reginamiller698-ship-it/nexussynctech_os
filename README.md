@@ -23,7 +23,7 @@ The portal uses a React/Vite frontend on Vercel, Supabase Auth and Postgres for 
 8. Run `npm run dev` for the Vite UI. To exercise Vercel API functions locally, install/use the Vercel CLI and run `vercel dev` from the project root.
 9. Run `npm test`, `npm run typecheck`, and `npm run build`.
 
-Supabase's default email sender is intended for testing. Configure a production SMTP provider, invite redirect URLs, and allowed site URLs before inviting real clients.
+Supabase's default email sender is intended for testing. Configure a production SMTP provider before inviting real clients. In Supabase Auth URL Configuration, set **Site URL** to the deployed HTTPS portal origin and add that origin (plus any local development URL you use) under **Redirect URLs**. Invite links are single-use and expire; after changing these settings, send a fresh invitation and open the newest email link.
 
 ## Vercel deployment
 
