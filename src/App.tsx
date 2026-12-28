@@ -453,6 +453,25 @@ function App() {
     }, 'Website removed.');
   }
 
+  async function setWebsiteStatus(website: Website, status: 'online' | 'offline'): Promise<void> {
+    const client = supabase;
+    if (!client) return;
+    await runAction(async () => {
+      const { data, error: updateError } = await client
+        .from('websites')
+        .update({
+          status,
+          checked_at: new Date().toISOString(),
+          check_message: `Manual status set to ${status} by administrator`,
+        })
+        .eq('id', website.id)
+        .select('id')
+        .maybeSingle();
+      if (updateError) throw new Error(`Could not update website status: ${updateError.message}`);
+      if (!data) throw new Error('This website could not be updated.');
+    }, `${website.name} set ${status}.`);
+  }
+
   async function startPayment(invoice: Invoice): Promise<void> {
     setSaving(true);
     setError('');
@@ -711,7 +730,7 @@ function App() {
                 <div className="column">
                   <section className="panel">
                     <div className="section-heading"><div><p className="eyebrow">LIVE CHECKS</p><h2>Website status</h2></div><button className="text-button" type="button" onClick={() => setPage('Websites')}>Manage</button></div>
-                    <WebsiteRows websites={websites.slice(0, 4)} clients={clientNames} onCheck={checkWebsite} onRemove={removeWebsite} isAdmin={isAdmin} saving={saving} compact />
+                    <WebsiteRows websites={websites.slice(0, 4)} clients={clientNames} onCheck={checkWebsite} onSetStatus={setWebsiteStatus} onRemove={removeWebsite} isAdmin={isAdmin} saving={saving} compact />
                   </section>
                   <section className="panel">
                     <div className="section-heading"><div><p className="eyebrow">QUICK ACCESS</p><h2>Jump to a section</h2></div></div>
@@ -759,7 +778,7 @@ function App() {
                 </form>
               )}
               <div className="record-list">
-                {websites.length ? <WebsiteRows websites={websites} clients={clientNames} onCheck={checkWebsite} onRemove={removeWebsite} isAdmin={isAdmin} saving={saving} /> : <EmptyState title="No websites recorded" detail={isAdmin ? 'Add a client website above to begin monitoring.' : 'Your administrator has not added a website yet.'} />}
+                {websites.length ? <WebsiteRows websites={websites} clients={clientNames} onCheck={checkWebsite} onSetStatus={setWebsiteStatus} onRemove={removeWebsite} isAdmin={isAdmin} saving={saving} /> : <EmptyState title="No websites recorded" detail={isAdmin ? 'Add a client website above to begin monitoring.' : 'Your administrator has not added a website yet.'} />}
               </div>
             </PageSection>
           )}
@@ -860,10 +879,11 @@ function EmptyState({ title, detail }: { title: string; detail: string }) {
   return <div className="empty-state"><span aria-hidden="true">◇</span><b>{title}</b><p>{detail}</p></div>;
 }
 
-function WebsiteRows({ websites, clients, onCheck, onRemove, isAdmin, saving, compact = false }: {
+function WebsiteRows({ websites, clients, onCheck, onSetStatus, onRemove, isAdmin, saving, compact = false }: {
   websites: Website[];
   clients: Map<string, string>;
   onCheck: (website: Website) => Promise<void>;
+  onSetStatus: (website: Website, status: 'online' | 'offline') => Promise<void>;
   onRemove: (website: Website) => Promise<void>;
   isAdmin: boolean;
   saving: boolean;
@@ -877,6 +897,8 @@ function WebsiteRows({ websites, clients, onCheck, onRemove, isAdmin, saving, co
           <div className="record-main"><b>{website.name}</b><a href={website.url} target="_blank" rel="noreferrer">{website.url}</a>{!compact && <small>{clients.get(website.client_id) ?? 'Client'} · {website.check_message ?? 'Not checked'} · {shortDate(website.checked_at)}</small>}</div>
           <StatusPill status={website.status} />
           <button className="button subtle" type="button" disabled={saving} onClick={() => void onCheck(website)}>Check</button>
+          {isAdmin && !compact && <button className="button subtle" type="button" disabled={saving} onClick={() => void onSetStatus(website, 'online')}>Set online</button>}
+          {isAdmin && !compact && <button className="button subtle" type="button" disabled={saving} onClick={() => void onSetStatus(website, 'offline')}>Set offline</button>}
           {isAdmin && !compact && <button className="icon-button remove-button" type="button" aria-label={`Remove ${website.name}`} disabled={saving} onClick={() => void onRemove(website)}>×</button>}
         </article>
       )) : <EmptyState title="No websites recorded" detail="Website records will appear here when added." />}

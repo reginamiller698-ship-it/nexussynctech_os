@@ -276,7 +276,7 @@ const renewalRows=()=>services.map((s,i)=>{
  return row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Renewal date: ${s.due}`,tag(s.status)+actions);
 }).join('');
 const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
- tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
+ tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button data-site-status="${i}" data-status="online">Set online</button> <button class="tag bad" data-site-status="${i}" data-status="offline">Set offline</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
 const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Profile','Help'];
 const views={
@@ -402,6 +402,22 @@ document.addEventListener('click',e=>{
   });
   return
  }
+  if(b.dataset.siteStatus){
+   const site=sites[Number(b.dataset.siteStatus)];
+   if(!site?.id||!supabase)return;
+   const status=b.dataset.status==='online'?'online':'offline';
+   const checkedAt=new Date().toISOString();
+   supabase.from('websites').update({
+    status,
+    checked_at:checkedAt,
+    check_message:`Manual status set to ${status} by administrator`
+   }).eq('id',site.id).then(({error})=>{
+    if(error)return toast(`Could not update website status: ${error.message}`,true);
+    toast(`${site.name} set ${status}`);
+    loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+   });
+   return
+  }
  if(b.dataset.issueInvoice){
   const service=services[Number(b.dataset.issueInvoice)];
   if(!service?.id||!supabase)return;
