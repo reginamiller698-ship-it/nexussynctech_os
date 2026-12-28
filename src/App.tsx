@@ -4,7 +4,6 @@ import { apiPost } from './lib/api';
 import type { Client, Invoice, Payment, Profile, Service, Website } from './lib/database.types';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import brandMark from '../745697650785827058.jpg';
-import folderIcon from '../Glossy Folder with Documents Icon.png';
 
 type Page = 'Overview' | 'Clients' | 'Websites' | 'Services' | 'Invoices' | 'Payments' | 'Profile' | 'Help';
 type PageData = { title: Page; icon: string };
@@ -670,8 +669,8 @@ function App() {
           <span className="brand-text"><b>NST <i>OS</i></b><small>Client Service Portal</small></span>
         </a>
         <div className="workspace">
-          <img src={folderIcon} alt="" />
-          <b className="brand-text workspace-title">Nexus Sync Tech</b>
+          <span className="workspace-mark">NS</span>
+          <span className="brand-text"><b>Nexus Sync Tech</b><small>Company workspace</small></span>
         </div>
         <button
           className="collapse-button"
