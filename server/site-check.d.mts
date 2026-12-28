@@ -6,3 +6,4 @@ export function validatePublicHttpsUrl(
 ): Promise<{ url: URL; address: { address: string; family: number } | null }>;
 
 export function checkWebsite(value: string): Promise<{ online: boolean; message: string }>;
+export function classifyHttpStatus(statusCode: number): boolean;

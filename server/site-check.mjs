@@ -72,20 +72,26 @@ function requestStatus(url, address, method) {
   });
 }
 
+export function classifyHttpStatus(statusCode) {
+  return Number.isInteger(statusCode) && statusCode >= 100 && statusCode < 500;
+}
+
 export async function checkWebsite(value) {
   const { url, address } = await validatePublicHttpsUrl(value);
   if (!address) return { online: false, message: 'Website hostname could not be resolved.' };
   let statusCode;
   try {
     statusCode = await requestStatus(url, address, 'HEAD');
-    if (statusCode === 405 || statusCode === 501) {
+    if ([401, 403, 404, 405, 501].includes(statusCode)) {
       statusCode = await requestStatus(url, address, 'GET');
     }
+
   } catch {
     return { online: false, message: 'Website did not respond before the check timed out.' };
   }
+  const reachedServer = classifyHttpStatus(statusCode);
   return {
-    online: statusCode >= 200 && statusCode < 400,
+    online: reachedServer,
     message: statusCode ? `HTTP ${statusCode}` : 'The website returned no HTTP status.',
   };
 }

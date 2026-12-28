@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validatePublicHttpsUrl } from '../server/site-check.mjs';
+import { classifyHttpStatus, validatePublicHttpsUrl } from '../server/site-check.mjs';
 
 const publicDns = async () => [{ address: '93.184.216.34', family: 4 }];
 
@@ -33,4 +33,13 @@ test('rejects private, loopback, link-local, and mixed public/private DNS answer
       { address: '10.0.0.1', family: 4 },
     ]),
   );
+});
+
+test('HTTP client responses classify reachable sites even when protected or missing', async () => {
+  for (const statusCode of [200, 301, 401, 403, 404]) {
+    assert.equal(classifyHttpStatus(statusCode), true);
+  }
+  for (const statusCode of [500, 502, 503, 504]) {
+    assert.equal(classifyHttpStatus(statusCode), false);
+  }
 });
