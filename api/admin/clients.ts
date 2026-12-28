@@ -39,11 +39,25 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
       data: { full_name: name, account_setup_complete: false },
-      redirectTo: `${publicAppUrl()}/?setup=invite`,
+      redirectTo: `${publicAppUrl()}/`,
     });
     if (inviteError || !invited.user) {
-      console.error('Supabase client invitation failed:', inviteError);
-      throw new HttpError(502, 'Supabase could not send the client invitation.');
+      console.error('Supabase client invitation failed:', {
+        code: inviteError?.code,
+        status: inviteError?.status,
+        message: inviteError?.message,
+      });
+      if (inviteError?.code === 'email_exists') {
+        throw new HttpError(409, 'An authentication account already exists for this email. Use the existing account or resolve it in Supabase Auth first.');
+      }
+      if (inviteError?.code === 'over_email_send_rate_limit' || inviteError?.status === 429) {
+        throw new HttpError(429, 'Supabase email sending is rate-limited. Wait before inviting again or configure a production SMTP provider.');
+      }
+      if (inviteError?.code === 'redirect_to_not_allowed') {
+        throw new HttpError(503, 'Supabase rejected the invitation redirect. Allow the portal HTTPS origin in Auth URL Configuration.');
+      }
+      const reason = inviteError?.message || 'Supabase did not return an invited user.';
+      throw new HttpError(502, `Supabase could not send the client invitation: ${reason}`);
     }
 
     const { data: client, error: insertError } = await admin
