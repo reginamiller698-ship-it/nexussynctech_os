@@ -38,8 +38,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     if (existingClient) throw new HttpError(409, 'A client account with that email already exists.');
 
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { full_name: name },
-      redirectTo: `${publicAppUrl()}/`,
+      data: { full_name: name, account_setup_complete: false },
+      redirectTo: `${publicAppUrl()}/?setup=invite`,
     });
     if (inviteError || !invited.user) {
       console.error('Supabase client invitation failed:', inviteError);
