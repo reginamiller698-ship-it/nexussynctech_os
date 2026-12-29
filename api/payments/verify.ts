@@ -9,6 +9,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const body = bodyObject(req.body);
     const reference = typeof body.reference === 'string' ? body.reference.trim() : '';
     if (!/^NST-[0-9a-f-]{36}$/i.test(reference)) throw new HttpError(400, 'Enter a valid payment reference.');
+    const action = body.action === 'cancel' ? 'cancel' : 'verify';
 
     const admin = serviceClient();
     const { data: payment, error: paymentError } = await admin
@@ -29,6 +30,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
     if (payment.status === 'paid') {
       res.status(200).json({ status: 'paid' });
+      return;
+    }
+    if (action === 'cancel') {
+      if (payment.status !== 'pending') throw new HttpError(409, 'Only pending payment attempts can be cancelled.');
+      const { error: cancelError } = await admin.rpc('cancel_paystack_payment', { p_reference: reference });
+      if (cancelError) throw new HttpError(503, 'Could not cancel the pending payment attempt.');
+      res.status(200).json({ status: 'failed' });
       return;
     }
 

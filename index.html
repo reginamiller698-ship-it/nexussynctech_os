@@ -1094,7 +1094,7 @@ document.addEventListener('click',async e=>{
   if(!payment?.id||payment.state!=='Pending')return;
   if(!await confirmAction(`Cancel payment ${payment.name}? This releases the pending attempt so you can retry.`,'Cancel pending payment','Cancel attempt'))return;
   withButtonLoading(b,'Cancelling…',async()=>{
-   const result=await apiPost('/api/payments/cancel',{reference:payment.name});
+   const result=await apiPost('/api/payments/verify',{reference:payment.name,action:'cancel'});
    toast(result.status==='failed'?'Pending payment cancelled. You can retry now.':'Payment attempt cancelled.');
    await loadRealData();
    render();

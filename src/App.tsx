@@ -556,7 +556,7 @@ function App() {
       'Cancel attempt',
     ))) return;
     await runAction(async () => {
-      const result = await apiPost<{ status: string }>('/api/payments/cancel', { reference: payment.reference });
+      const result = await apiPost<{ status: string }>('/api/payments/verify', { reference: payment.reference, action: 'cancel' });
       if (result.status !== 'failed') throw new Error('The pending payment attempt could not be cancelled.');
     }, 'Pending payment cancelled. You can retry now.');
   }
