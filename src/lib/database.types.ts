@@ -165,6 +165,10 @@ export type Database = {
         Args: { p_reference: string };
         Returns: undefined;
       };
+      cancel_paystack_payment: {
+        Args: { p_reference: string };
+        Returns: boolean;
+      };
       create_wallet_topup: {
         Args: { p_user_id: string; p_reference: string; p_amount_minor: number };
         Returns: string;

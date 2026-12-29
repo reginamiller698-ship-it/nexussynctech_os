@@ -234,6 +234,28 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
  .website-card-actions .website-danger-action{border-color:#f08b8b55;background:#f08b8b0d;color:#ffb1b1}
  .website-empty{display:grid;justify-items:center;gap:8px;padding:44px 20px;border:1px dashed #ffffff25;border-radius:22px;text-align:center}
  .website-empty b{font-size:16px}.website-empty p{max-width:420px;color:var(--mute);font-size:12px}
+  .funds-page{display:grid;gap:18px}
+  .funds-heading h1{font-size:clamp(26px,4vw,38px);font-weight:700}
+  .funds-heading p{max-width:620px;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.55}
+  .funds-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .fund-summary-card{display:grid;gap:7px;padding:16px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#19191c,#080809)}
+  .fund-summary-card small{color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+  .fund-summary-card b{font-size:clamp(17px,2vw,24px)}
+  .funds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .fund-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(155deg,#171719,#111113)}
+  .funds-wide{grid-column:1/-1}
+  .fund-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .fund-panel-head h2{margin-top:4px;font-size:17px}
+  .fund-panel-head small{color:var(--mute);font-size:10px;letter-spacing:.08em}
+  .fund-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px;border-top:1px solid #ffffff10}
+  .fund-row:first-of-type{border-top:0}
+  .fund-row div{display:grid;gap:4px;min-width:0}
+  .fund-row b{font-size:12px}
+  .fund-row small{color:var(--mute);font-size:10px;overflow-wrap:anywhere}
+  .fund-row>span,.fund-row>b{white-space:nowrap}
+  .fund-empty{padding:24px 12px;color:var(--mute);font-size:12px;text-align:center}
+  @media(max-width:900px){.funds-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.funds-grid{grid-template-columns:minmax(0,1fr)}.funds-wide{grid-column:auto}}
+  @media(max-width:520px){.funds-summary{grid-template-columns:minmax(0,1fr)}.fund-row{grid-template-columns:minmax(0,1fr) auto}.fund-row>span{grid-column:2}.fund-row>b:last-child{grid-column:2}}
  @media(max-width:900px){.website-grid{grid-template-columns:minmax(0,1fr)}.website-add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.website-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
  @media(max-width:520px){.websites-heading{align-items:flex-start;flex-direction:column}.website-summary,.website-add-form{grid-template-columns:minmax(0,1fr)}.website-card-meta{grid-template-columns:minmax(0,1fr)}.website-card-actions{justify-content:stretch}.website-card-actions button{flex:1 1 130px}}
 @media(max-width:900px){.service-grid{grid-template-columns:minmax(0,1fr)}.service-add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.services-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -510,7 +532,7 @@ function beginAccountSetup(user){
  history.replaceState(null,'',location.pathname+location.search);
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const icons={Overview:'M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z',Clients:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 .5 4 3 4 6',Websites:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',Services:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',Payments:'M3 6h18v12H3zM3 10h18M7 15h4',Invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',out:'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',bell:'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',mail:'M3 5h18v14H3zM3 7l9 6 9-6',lock:'M5 11h14v10H5zM8 11V8a4 4 0 018 0v3',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',arrow:'M4 12h16M14 6l6 6-6 6',Help:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 115 0c0 2-2.500 2-2.500 4M12 17h.01',search:'M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2'};
+const icons={Overview:'M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z',Clients:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 .5 4 3 4 6',Websites:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',Services:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',Payments:'M3 6h18v12H3zM3 10h18M7 15h4',Invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',Funds:'M3 7h18v12H3zM3 10h18M7 15h3M17 14h1',Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',out:'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',bell:'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',mail:'M3 5h18v14H3zM3 7l9 6 9-6',lock:'M5 11h14v10H5zM8 11V8a4 4 0 018 0v3',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',arrow:'M4 12h16M14 6l6 6-6 6',Help:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 115 0c0 2-2.500 2-2.500 4M12 17h.01',search:'M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[n]}"/></svg>`;
 const log=['Portal opened'];
 const money=n=>'GH₵'+(n/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -526,6 +548,8 @@ let payments=[];
 let walletBalanceMinor=0;
 let walletTransactions=[];
 let walletTopups=[];
+let adminWalletAccounts=[];
+let adminWalletTransactions=[];
 let invoices=[];
 let serviceStatusChannel=null;
 const formatDate=value=>value?new Date(value.length===10?`${value}T00:00:00`:value).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'}):'Not set';
@@ -570,9 +594,17 @@ async function loadRealData(){
   walletBalanceMinor=0;
   walletTransactions=[];
   if(role==='admin'){
-   const {data:topupRows,error:topupError}=await supabase.from('wallet_topups').select('id,client_id,reference,amount_minor,status,created_at').order('created_at',{ascending:false}).limit(50);
-   if(topupError)throw new Error(`Could not load wallet top-ups: ${topupError.message}`);
+    const [accountRows,topupRows,transactionRows]=await Promise.all([
+     supabase.from('wallet_accounts').select('client_id,balance_minor,currency,updated_at').order('balance_minor',{ascending:false}),
+     supabase.from('wallet_topups').select('id,client_id,reference,amount_minor,status,created_at').order('created_at',{ascending:false}).limit(50),
+     supabase.from('wallet_transactions').select('id,client_id,entry_type,reference,amount_minor,description,created_at').order('created_at',{ascending:false}).limit(50)
+    ]);
+    if(accountRows.error)throw new Error(`Could not load wallet balances: ${accountRows.error.message}`);
+    if(topupRows.error)throw new Error(`Could not load wallet top-ups: ${topupRows.error.message}`);
+    if(transactionRows.error)throw new Error(`Could not load wallet transactions: ${transactionRows.error.message}`);
+    adminWalletAccounts=accountRows.data||[];
    walletTopups=topupRows||[];
+    adminWalletTransactions=transactionRows.data||[];
   }else walletTopups=[];
  }
  sites=(websiteResult.data||[]).map(s=>({id:s.id,name:s.name,url:s.url,status:s.status==='online'?'Online':s.status==='offline'?'Offline':'Not checked',checked:s.checked_at?new Date(s.checked_at).toLocaleString('en-GH'):'Not checked yet'}));
@@ -769,7 +801,7 @@ function showAuthLinkError(){
  history.replaceState(null,'',location.pathname+location.search);
 }
 showAuthLinkError();
-const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Profile','Help'];
+const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Funds','Profile','Help'];
 const views={
  Checkout(){const invoice=invoices.find(item=>item.id===checkoutInvoiceId);if(!invoice||invoice.status!=='Due')return box('Checkout','Invoice unavailable','<div class="row">This invoice is no longer available for payment. Return to Invoices and refresh the page.</div>');
   const service=services.find(item=>item.id===invoice.serviceId);
@@ -961,21 +993,45 @@ const views={
   </div>`;
  },
  Payments:()=>{
-  const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(role==='admin'&&p.state==='Failed'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:'')+(role==='admin'&&p.state==='Pending'?` <button class="tag bad" data-payment-wrong="${i}">Mark wrong transaction</button> <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
+  const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(p.state==='Pending'?` <button data-payment-cancel="${i}">Cancel attempt</button>`:'')+(role==='admin'&&p.state==='Failed'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:'')+(role==='admin'&&p.state==='Pending'?` <button class="tag bad" data-payment-wrong="${i}">Mark wrong transaction</button> <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
   const topupRows=role==='admin'?walletTopups.map(topup=>{
    const client=clients.find(item=>item.id===topup.client_id);
    return row(`Wallet top-up · ${esc(client?.name||'Client')}`,`${money(topup.amount_minor)} · ${esc(topup.reference)}`,tag(topup.status==='paid'?'Paid':topup.status==='failed'?'Failed':'Pending'),'Payments');
   }).join(''):'';
   return box('Payments','Invoice payments and wallet top-ups',paymentRows+topupRows||'<div class="row">No payments or top-ups have been recorded yet.</div>');
+ },
+ Funds(){
+  if(role!=='admin')return `<div class="hero"><div><h1>Funds</h1><small>Administrator access is required.</small></div></div>`;
+  const totalBalance=adminWalletAccounts.reduce((total,account)=>total+(account.balance_minor||0),0);
+  const paidTopups=walletTopups.filter(topup=>topup.status==='paid').reduce((total,topup)=>total+(topup.amount_minor||0),0);
+  const pendingTopups=walletTopups.filter(topup=>topup.status==='pending').reduce((total,topup)=>total+(topup.amount_minor||0),0);
+  const clientName=clientId=>clients.find(client=>client.id===clientId)?.name||'Client';
+  const accountRows=adminWalletAccounts.map(account=>`<div class="fund-row"><div><b>${esc(clientName(account.client_id))}</b><small>Wallet account · ${account.currency}</small></div><b>${money(account.balance_minor)}</b></div>`).join('');
+  const topupRows=walletTopups.map(topup=>`<div class="fund-row"><div><b>${esc(clientName(topup.client_id))}</b><small>${esc(topup.reference)} · ${formatDate(topup.created_at)}</small></div><span class="tag ${topup.status==='paid'?'ok':topup.status==='failed'?'bad':''}">${esc(statusLabel(topup.status))}</span><b>${money(topup.amount_minor)}</b></div>`).join('');
+  const transactionRows=adminWalletTransactions.map(transaction=>`<div class="fund-row"><div><b>${esc(clientName(transaction.client_id))}</b><small>${esc(transaction.description)} · ${esc(transaction.reference)} · ${formatDate(transaction.created_at)}</small></div><b class="${transaction.amount_minor>0?'wallet-credit':'wallet-debit'}">${transaction.amount_minor>0?'+':'−'}${money(Math.abs(transaction.amount_minor))}</b></div>`).join('');
+  return `<div class="funds-page">
+   <section class="funds-heading"><div><small>ADMINISTRATION</small><h1>Funds</h1><p>Monitor wallet liabilities, client balances, top-ups and ledger activity across the system.</p></div></section>
+   <div class="funds-summary">
+    <div class="fund-summary-card"><small>Available client funds</small><b>${money(totalBalance)}</b></div>
+    <div class="fund-summary-card"><small>Paid top-ups</small><b>${money(paidTopups)}</b></div>
+    <div class="fund-summary-card"><small>Pending top-ups</small><b>${money(pendingTopups)}</b></div>
+    <div class="fund-summary-card"><small>Wallet accounts</small><b>${adminWalletAccounts.length}</b></div>
+   </div>
+   <div class="funds-grid">
+    <section class="fund-panel"><div class="fund-panel-head"><div><small>LIABILITY</small><h2>Client balances</h2></div><span class="tag">${adminWalletAccounts.length} accounts</span></div>${accountRows||'<div class="fund-empty">No wallet balances yet.</div>'}</section>
+    <section class="fund-panel"><div class="fund-panel-head"><div><small>TOP-UPS</small><h2>Recent top-ups</h2></div></div>${topupRows||'<div class="fund-empty">No wallet top-ups yet.</div>'}</section>
+    <section class="fund-panel funds-wide"><div class="fund-panel-head"><div><small>LEDGER</small><h2>Recent wallet activity</h2></div></div>${transactionRows||'<div class="fund-empty">No wallet activity yet.</div>'}</section>
+   </div>
+  </div>`;
  }
 };
 function render(){
- const pages=order.filter(p=>role==='admin'||p!=='Clients');
+ const pages=order.filter(p=>role==='admin'||(p!=='Clients'&&p!=='Funds'));
  if(!pages.includes(page)&&!hidden.includes(page))page='NotFound';
  const signedIn=!document.querySelector('.app').hidden;
  const slug='#'+page.toLowerCase();
  if(signedIn&&page!=='NotFound'&&location.hash!==slug)history.replaceState(null,'',slug);
- const navCounts={Clients:clients.length,Websites:sites.length,Services:services.length,Invoices:invoices.length,Payments:payments.length};
+ const navCounts={Clients:clients.length,Websites:sites.length,Services:services.length,Invoices:invoices.length,Payments:payments.length,Funds:adminWalletAccounts.length};
  $('nav').innerHTML=pages.map(p=>(p==='Overview'?'<span class="group">Workspace</span>':p==='Profile'?'<span class="group">Account</span>':p==='Services'?'<span class="group">Billing</span>':'')+
   `<button data-go="${p}" title="${p}" aria-label="${p}" ${p===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[p]}"/></svg><span class="label">${p}</span>${Object.prototype.hasOwnProperty.call(navCounts,p)?`<span class="count" title="${navCounts[p]} ${p.toLowerCase()}">${navCounts[p]}</span>`:''}</button>`).join('');
  $('crumb').textContent=page==='NotFound'?'Page not found':page;
@@ -1030,6 +1086,18 @@ document.addEventListener('click',async e=>{
    if(result.status==='paid')toast(`${money(result.amountMinor)} added to your wallet`);
    else if(result.status==='failed')toast('This top-up was not completed.',true);
    else toast('Paystack is still processing this top-up. Check again shortly.');
+  });
+  return
+ }
+ if(b.dataset.paymentCancel!==undefined){
+  const payment=payments[Number(b.dataset.paymentCancel)];
+  if(!payment?.id||payment.state!=='Pending')return;
+  if(!await confirmAction(`Cancel payment ${payment.name}? This releases the pending attempt so you can retry.`,'Cancel pending payment','Cancel attempt'))return;
+  withButtonLoading(b,'Cancelling…',async()=>{
+   const result=await apiPost('/api/payments/cancel',{reference:payment.name});
+   toast(result.status==='failed'?'Pending payment cancelled. You can retry now.':'Payment attempt cancelled.');
+   await loadRealData();
+   render();
   });
   return
  }
@@ -1481,7 +1549,7 @@ const route=()=>{const h=location.hash.slice(1);if(h)page=Object.keys(views).fin
 addEventListener('hashchange',route);
 function pop(id,open){$(id).hidden=!open;if(id==='notes')$('bell').setAttribute('aria-expanded',open)}
 $('q').oninput=()=>{const t=$('q').value.trim().toLowerCase();
- const all=order.filter(p=>role==='admin'||p!=='Clients').map(p=>[p,p]).concat(services.map(x=>[x.name,'Services']),sites.map(x=>[x.name,'Websites']));
+ const all=order.filter(p=>role==='admin'||(p!=='Clients'&&p!=='Funds')).map(p=>[p,p]).concat(services.map(x=>[x.name,'Services']),sites.map(x=>[x.name,'Websites']));
  $('hits').innerHTML=all.filter(([n])=>n.toLowerCase().includes(t)).map(([n,g])=>`<button data-go="${g}">${n}</button>`).join('')||'<p>No matches. Try “hosting”.</p>';
  pop('hits',!!t)};
 document.addEventListener('keydown',e=>{

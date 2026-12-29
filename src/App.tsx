@@ -546,6 +546,21 @@ function App() {
     }, 'Payment marked as a wrong transaction.');
   }
 
+  async function cancelPendingPayment(payment: Payment): Promise<void> {
+    const supabaseClient = supabase;
+    if (!supabaseClient) return;
+    if (payment.status !== 'pending') return;
+    if (!(await requestConfirmation(
+      'Cancel pending payment',
+      `Cancel payment ${payment.reference}? This releases the pending attempt so the invoice can be retried.`,
+      'Cancel attempt',
+    ))) return;
+    await runAction(async () => {
+      const result = await apiPost<{ status: string }>('/api/payments/cancel', { reference: payment.reference });
+      if (result.status !== 'failed') throw new Error('The pending payment attempt could not be cancelled.');
+    }, 'Pending payment cancelled. You can retry now.');
+  }
+
   async function checkWebsite(website: Website): Promise<void> {
     await runAction(async () => {
       const result = await apiPost<CheckResult>('/api/websites/check', { websiteId: website.id });
@@ -950,7 +965,7 @@ function App() {
               <div className="record-list">
                 {payments.length ? payments.map((payment) => (
                   <article className="record-row" key={payment.id}>
-                    <span className="record-icon">◫</span><div className="record-main"><b>{invoiceNames.get(payment.invoice_id) ?? 'Service payment'}</b><small>{money(payment.amount_minor)} · {payment.currency} · {payment.paid_at ? `Paid ${relativeDate(payment.paid_at)}` : `Started ${relativeDate(payment.created_at)}`}</small><small className="reference">Ref: {payment.reference}</small></div><StatusPill status={payment.status} />{payment.status === 'pending' && <button className="button subtle" type="button" disabled={saving} onClick={() => void verifyPayment(payment.reference)}>Check status</button>}                    {isAdmin && payment.status === 'pending' && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void markPaymentWrong(payment)}>Mark wrong transaction</button>}{isAdmin && (payment.status === 'pending' || payment.status === 'failed') && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removePayment(payment)}>Remove</button>}
+                    <span className="record-icon">◫</span><div className="record-main"><b>{invoiceNames.get(payment.invoice_id) ?? 'Service payment'}</b><small>{money(payment.amount_minor)} · {payment.currency} · {payment.paid_at ? `Paid ${relativeDate(payment.paid_at)}` : `Started ${relativeDate(payment.created_at)}`}</small><small className="reference">Ref: {payment.reference}</small></div><StatusPill status={payment.status} />{payment.status === 'pending' && <button className="button subtle" type="button" disabled={saving} onClick={() => void verifyPayment(payment.reference)}>Check status</button>}{payment.status === 'pending' && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void cancelPendingPayment(payment)}>Cancel attempt</button>}{isAdmin && payment.status === 'pending' && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void markPaymentWrong(payment)}>Mark wrong transaction</button>}{isAdmin && (payment.status === 'pending' || payment.status === 'failed') && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removePayment(payment)}>Remove</button>}
                   </article>
                 )) : <EmptyState title="No payments recorded" detail="Verified payments will appear here automatically." />}
               </div>
