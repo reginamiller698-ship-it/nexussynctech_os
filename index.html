@@ -496,7 +496,7 @@ async function loadRealData(){
   const expired=expiry&&expiry<=new Date().toISOString().slice(0,10);
   return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,expires:formatDate(expiry),expiresRaw:expiry||'',status:expired?'Expired':invoice?'Due':'Paid',active:s.active!==false,serviceType:s.service_type||'standard',backendStatus:s.backend_status||'unknown',apiStatus:s.api_status||'unknown',paystackStatus:s.paystack_api_status||'unknown',smsStatus:s.sms_api_status||'unknown',statusCheckedAt:s.status_checked_at||null};
  });
- payments=(paymentResult.data||[]).map(p=>({name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,id:p.reference}));
+ payments=(paymentResult.data||[]).map(p=>({id:p.id,name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,reference:p.reference}));
  const openCount=services.filter(s=>s.status==='Due').length;
  log.splice(0,log.length,`Signed in as ${profile.name||user}`);
  return openCount;
@@ -928,7 +928,7 @@ document.addEventListener('click',async e=>{
   if(payment.state==='Paid')return toast('Paid payment records are preserved and cannot be removed.',true);
   if(!await confirmAction(`Remove payment ${payment.name}?`,'Remove payment','Remove payment'))return;
   withButtonLoading(b,'Removing…',async()=>{
-   const {error}=await supabase.from('payments').delete().eq('reference',payment.id).neq('status','paid');
+   const {error}=await supabase.rpc('delete_payment_as_admin',{p_payment_id:payment.id});
    if(error)throw new Error(`Could not remove payment: ${error.message}`);
    toast('Payment record removed');
    await loadRealData();

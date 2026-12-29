@@ -523,12 +523,12 @@ function App() {
       'Remove payment',
     ))) return;
     await runAction(async () => {
-      const { error: deleteError } = await supabaseClient
-        .from('payments')
-        .delete()
-        .eq('id', payment.id)
-        .neq('status', 'paid');
-      if (deleteError) throw new Error(`Could not remove payment: ${deleteError.message}`);
+      const { error: deleteError } = await supabaseClient.rpc('delete_payment_as_admin', { p_payment_id: payment.id });
+      if (deleteError) {
+        if (deleteError.message.includes('paid payment records')) throw new Error('Paid payment records are preserved and cannot be removed.');
+        if (deleteError.message.includes('pending payment records')) throw new Error('Pending payment records cannot be removed. Verify or wait for the payment attempt.');
+        throw new Error(`Could not remove payment: ${deleteError.message}`);
+      }
     }, 'Payment record removed.');
   }
 
