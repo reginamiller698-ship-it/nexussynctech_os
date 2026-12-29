@@ -21,13 +21,13 @@ begin
   if v_payment.status = 'paid' then
     raise exception 'paid payment records cannot be deleted' using errcode = 'P0001';
   end if;
-  if v_payment.status = 'pending' then
-    raise exception 'pending payment records cannot be deleted' using errcode = 'P0001';
+  if v_payment.status not in ('failed', 'pending') then
+    raise exception 'only failed or pending payment records can be deleted' using errcode = 'P0001';
   end if;
 
   delete from public.payments
   where id = p_payment_id
-    and status = 'failed';
+    and status in ('failed', 'pending');
 end;
 $$;
 

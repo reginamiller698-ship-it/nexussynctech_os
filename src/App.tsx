@@ -519,17 +519,31 @@ function App() {
     }
     if (!(await requestConfirmation(
       'Remove payment',
-      `Remove payment ${payment.reference}?`,
+      `Remove ${payment.status === 'pending' ? 'pending ' : ''}payment ${payment.reference}?`,
       'Remove payment',
     ))) return;
     await runAction(async () => {
       const { error: deleteError } = await supabaseClient.rpc('delete_payment_as_admin', { p_payment_id: payment.id });
       if (deleteError) {
         if (deleteError.message.includes('paid payment records')) throw new Error('Paid payment records are preserved and cannot be removed.');
-        if (deleteError.message.includes('pending payment records')) throw new Error('Pending payment records cannot be removed. Verify or wait for the payment attempt.');
         throw new Error(`Could not remove payment: ${deleteError.message}`);
       }
     }, 'Payment record removed.');
+  }
+
+  async function markPaymentWrong(payment: Payment): Promise<void> {
+    const supabaseClient = supabase;
+    if (!supabaseClient) return;
+    if (payment.status !== 'pending') return;
+    if (!(await requestConfirmation(
+      'Mark wrong transaction',
+      `Mark payment ${payment.reference} as a wrong transaction? The pending attempt will be failed so the invoice can be retried.`,
+      'Mark wrong transaction',
+    ))) return;
+    await runAction(async () => {
+      const { error } = await supabaseClient.rpc('mark_paystack_payment_failed', { p_reference: payment.reference });
+      if (error) throw new Error(`Could not mark payment as wrong: ${error.message}`);
+    }, 'Payment marked as a wrong transaction.');
   }
 
   async function checkWebsite(website: Website): Promise<void> {
@@ -936,7 +950,7 @@ function App() {
               <div className="record-list">
                 {payments.length ? payments.map((payment) => (
                   <article className="record-row" key={payment.id}>
-                    <span className="record-icon">◫</span><div className="record-main"><b>{invoiceNames.get(payment.invoice_id) ?? 'Service payment'}</b><small>{money(payment.amount_minor)} · {payment.currency} · {payment.paid_at ? `Paid ${relativeDate(payment.paid_at)}` : `Started ${relativeDate(payment.created_at)}`}</small><small className="reference">Ref: {payment.reference}</small></div><StatusPill status={payment.status} />{payment.status === 'pending' && <button className="button subtle" type="button" disabled={saving} onClick={() => void verifyPayment(payment.reference)}>Check status</button>}{isAdmin && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removePayment(payment)}>Remove</button>}
+                    <span className="record-icon">◫</span><div className="record-main"><b>{invoiceNames.get(payment.invoice_id) ?? 'Service payment'}</b><small>{money(payment.amount_minor)} · {payment.currency} · {payment.paid_at ? `Paid ${relativeDate(payment.paid_at)}` : `Started ${relativeDate(payment.created_at)}`}</small><small className="reference">Ref: {payment.reference}</small></div><StatusPill status={payment.status} />{payment.status === 'pending' && <button className="button subtle" type="button" disabled={saving} onClick={() => void verifyPayment(payment.reference)}>Check status</button>}                    {isAdmin && payment.status === 'pending' && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void markPaymentWrong(payment)}>Mark wrong transaction</button>}{isAdmin && (payment.status === 'pending' || payment.status === 'failed') && <button className="button subtle remove-button" type="button" disabled={saving} onClick={() => void removePayment(payment)}>Remove</button>}
                   </article>
                 )) : <EmptyState title="No payments recorded" detail="Verified payments will appear here automatically." />}
               </div>

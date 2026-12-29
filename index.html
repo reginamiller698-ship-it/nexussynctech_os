@@ -781,7 +781,7 @@ const views={
   services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${s.serviceType==='backend_hosting'?`Backend ${statusLabel(s.backendStatus)} · `:''}${money(s.price)} per ${s.per}. Renewal date: ${s.due}${s.expiresRaw?` · Expires ${s.expires}`:''}`,
    tag(s.status)+(s.serviceType==='backend_hosting'?` <button data-service-detail="${i}">View live status</button>`:'')+(role==='admin'&&s.status!=='Expired'?` <button data-issue-invoice="${i}">Issue invoice</button>`:'')+(role==='admin'?` <button data-set-expiry="${i}">Set expiry</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
  Payments:()=>{
-  const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(role==='admin'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
+  const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(role==='admin'&&p.state==='Failed'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:'')+(role==='admin'&&p.state==='Pending'?` <button class="tag bad" data-payment-wrong="${i}">Mark wrong transaction</button> <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
   const topupRows=role==='admin'?walletTopups.map(topup=>{
    const client=clients.find(item=>item.id===topup.client_id);
    return row(`Wallet top-up · ${esc(client?.name||'Client')}`,`${money(topup.amount_minor)} · ${esc(topup.reference)}`,tag(topup.status==='paid'?'Paid':topup.status==='failed'?'Failed':'Pending'),'Payments');
@@ -926,11 +926,24 @@ document.addEventListener('click',async e=>{
   const payment=payments[Number(b.dataset.paymentRemove)];
   if(!payment?.id||!supabase)return;
   if(payment.state==='Paid')return toast('Paid payment records are preserved and cannot be removed.',true);
-  if(!await confirmAction(`Remove payment ${payment.name}?`,'Remove payment','Remove payment'))return;
+  if(!await confirmAction(`Remove ${payment.state==='Pending'?'pending ':''}payment ${payment.name}?${payment.state==='Pending'?' This removes the attempt so the invoice can be retried.':''}`,'Remove payment','Remove payment'))return;
   withButtonLoading(b,'Removing…',async()=>{
    const {error}=await supabase.rpc('delete_payment_as_admin',{p_payment_id:payment.id});
    if(error)throw new Error(`Could not remove payment: ${error.message}`);
    toast('Payment record removed');
+   await loadRealData();
+   render();
+  });
+  return
+ }
+ if(b.dataset.paymentWrong!==undefined){
+  const payment=payments[Number(b.dataset.paymentWrong)];
+  if(!payment?.id||role!=='admin'||payment.state!=='Pending')return;
+  if(!await confirmAction(`Mark payment ${payment.name} as a wrong transaction? This will fail the pending attempt and allow the invoice to be retried.`,'Wrong transaction','Mark wrong transaction'))return;
+  withButtonLoading(b,'Updating…',async()=>{
+   const {error}=await supabase.rpc('mark_paystack_payment_failed',{p_reference:payment.name});
+   if(error)throw new Error(`Could not mark payment as wrong: ${error.message}`);
+   toast('Payment marked as a wrong transaction');
    await loadRealData();
    render();
   });
