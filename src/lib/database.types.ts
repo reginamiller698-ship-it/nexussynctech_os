@@ -45,6 +45,7 @@ export type WalletTopup = {
   amount_minor: number;
   currency: 'GHS';
   status: 'pending' | 'paid' | 'failed';
+  paid_months: number;
   paid_at: string | null;
   created_at: string;
 };
@@ -54,7 +55,7 @@ export type WalletTransaction = {
   client_id: string;
   topup_id: string | null;
   invoice_id: string | null;
-  entry_type: 'top_up' | 'invoice_payment';
+  entry_type: 'top_up' | 'invoice_payment' | 'prepaid_credit';
   reference: string;
   amount_minor: number;
   currency: 'GHS';
@@ -106,6 +107,7 @@ export type Payment = {
   amount_minor: number;
   currency: 'GHS';
   status: 'pending' | 'paid' | 'failed';
+  paid_months: number;
   paid_at: string | null;
   created_at: string;
 };
@@ -118,7 +120,7 @@ export type Database = {
       websites: Table<Website, Omit<Website, 'id' | 'created_at' | 'status' | 'checked_at' | 'check_message'> & Partial<Pick<Website, 'status' | 'checked_at' | 'check_message'>>>;
       services: Table<Service, Omit<Service, 'id' | 'created_at' | 'currency' | 'active' | 'expires_on'> & Partial<Pick<Service, 'currency' | 'active' | 'expires_on'>>>;
       invoices: Table<Invoice, Omit<Invoice, 'id' | 'created_at' | 'status' | 'currency'> & Partial<Pick<Invoice, 'status' | 'currency'>>>;
-      payments: Table<Payment, Omit<Payment, 'id' | 'created_at' | 'paid_at'> & Partial<Pick<Payment, 'status' | 'paid_at'>>>;
+      payments: Table<Payment, Omit<Payment, 'id' | 'created_at' | 'paid_at' | 'paid_months'> & Partial<Pick<Payment, 'status' | 'paid_at' | 'paid_months'>>>;
       wallet_accounts: Table<WalletAccount, WalletAccount>;
       wallet_topups: Table<WalletTopup, Omit<WalletTopup, 'id' | 'created_at' | 'paid_at' | 'status'> & Partial<Pick<WalletTopup, 'status' | 'paid_at'>>>;
       wallet_transactions: Table<WalletTransaction, Omit<WalletTransaction, 'id' | 'created_at'>>;
@@ -138,7 +140,7 @@ export type Database = {
         Returns: undefined;
       };
       create_pending_payment: {
-        Args: { p_user_id: string; p_invoice_id: string; p_reference: string };
+        Args: { p_user_id: string; p_invoice_id: string; p_reference: string; p_months?: number };
         Returns: string;
       };
       confirm_paystack_payment: {

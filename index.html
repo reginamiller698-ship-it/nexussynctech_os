@@ -23,6 +23,19 @@ nav button[aria-current]{background:var(--black);color:var(--text)}
 .who{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
 main{display:grid;gap:20px;align-content:start}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 22px;border-radius:99px}
+ aside{background:#050506;background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#242427;box-shadow:inset 1px 0 #ffffff08,0 14px 34px #0008}
+ .brand{gap:12px;margin:2px 2px 18px}
+ .brand .os{display:block;letter-spacing:.03em;white-space:nowrap}
+ #find{height:40px;min-height:40px;margin:4px 0 10px;padding:9px 14px;border:1px solid #242427;border-radius:12px;background:#0c0c0d;color:#aaaab0}
+ #find kbd{font-size:10px}
+ .space{margin-bottom:4px;padding:12px;border-radius:15px}
+ nav{display:grid;gap:3px}
+ nav button{min-height:43px;padding:11px 14px!important;border-radius:13px}
+ nav .group{padding:12px 14px 5px}
+ .top-wallet{display:none;align-items:center;gap:8px;min-height:44px;padding:7px 13px;border:1px solid #ffffff24;border-radius:99px;background:#080809;color:var(--text);white-space:nowrap}
+ .top-wallet.visible{display:inline-flex}
+ .top-wallet small{font-size:10px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+ .top-wallet strong{font-size:12px}
 .hero{border-radius:32px;border:1px solid var(--line);padding:48px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:repeating-radial-gradient(circle at 92% 50%,transparent 0 22px,#ffffff12 23px 24px),var(--black)}
 h1{font-size:clamp(30px,4.5vw,52px);font-weight:500;letter-spacing:-.04em}h2{font-size:19px}
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -60,7 +73,7 @@ nav button:hover,#ddMenu button:hover{background:#242428;color:var(--text);trans
 section:hover{border-color:#47474e}
 .tile:hover,.row:hover{border-color:#77777f;background:#232327;transform:translateY(-3px);box-shadow:0 12px 24px #0007}
 @media(min-width:901px){.app.mini{grid-template-columns:78px minmax(0,1fr)}.mini aside{padding:14px 10px;overflow:visible}.mini .label,.mini .group,.mini .count,.mini .logo{display:none}.mini #fold{margin:0 auto}.mini #ddBtn{justify-content:center;padding:8px}.mini nav button,.mini .who{justify-content:center}}
-@media(max-width:900px){#fold,.group{display:none}}
+@media(max-width:900px){#fold,.group{display:none}aside{background:#050506}#find{height:38px;min-height:38px;margin:2px 0 8px}.brand{margin:2px 2px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
 header{border-radius:24px;padding:10px 12px;position:sticky;top:8px;z-index:4;justify-content:flex-start}header:hover{transform:none}
 .crumb{margin:0 auto 0 8px}
@@ -100,6 +113,10 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .confirm-actions .confirm-danger{border-color:#ff9e9e55;background:#6c2525;color:#ffe3e3}
 .confirm-actions .confirm-danger:hover{background:#853131}
 .methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}.methods button{border-radius:16px;padding:16px}
+.checkout-months{display:grid;gap:7px;margin:14px 0;color:var(--mute);font-size:12px}
+.checkout-months select{width:100%;min-height:44px;border-radius:99px}
+.wallet-credit-preview{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;padding:12px 14px;border:1px solid #86d3a426;border-radius:14px;background:#86d3a40a;color:#c9e8d2;font-size:12px}
+.wallet-credit-preview b{white-space:nowrap}
 .profile-page{display:grid;gap:18px}
 .profile-banner{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(180px,auto);align-items:center;gap:18px;padding:24px;border:1px solid #ffffff24;border-radius:26px;background:radial-gradient(ellipse at 92% 10%,#ffffff18,transparent 42%),linear-gradient(145deg,#19191c,#0b0b0c);box-shadow:inset 0 1px #ffffff12}
 .profile-avatar{display:grid;width:64px;height:64px;place-items:center;border:1px solid #ffffff35;border-radius:20px;background:#ffffff0b;font-size:23px;font-weight:800}
@@ -108,6 +125,24 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .profile-intro p{margin-top:5px;color:var(--mute);font-size:13px;line-height:1.55}
 .profile-account{display:grid;gap:5px;max-width:260px;min-width:0;padding:12px 15px;border:1px solid var(--line);border-radius:15px;background:#0005}
 .profile-account b{overflow-wrap:anywhere;font-size:12px}
+.wallet-summary-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+.wallet-summary-panel .profile-panel-head{margin:0}
+.wallet-summary-actions{display:grid;justify-items:end;gap:8px}
+.wallet-summary-actions strong{font-size:22px}
+.wallet-dialog{width:min(680px,calc(100% - 32px));max-width:none;height:fit-content;max-height:min(86vh,760px);margin:auto;padding:0;border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(155deg,#1b1b1f,#0b0b0c);color:var(--text);box-shadow:0 28px 90px #000c;overflow:hidden}
+.wallet-dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+.wallet-dialog-content{display:grid;gap:18px;padding:24px;max-height:min(86vh,760px);overflow:auto}
+.wallet-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.wallet-dialog-head h2{margin:4px 0 6px;font-size:24px}
+.wallet-dialog-head p{max-width:520px;color:var(--mute);font-size:12px;line-height:1.55}
+.wallet-dialog-close{width:40px;height:40px;flex:none;padding:0;display:grid;place-items:center;font-size:20px}
+.wallet-dialog .wallet-topup-form{margin:0}
+.wallet-dialog .wallet-history{margin-top:0}
+.wallet-dialog .profile-auto-form{margin:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff04}
+.wallet-dialog-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.75fr);gap:14px}
+.wallet-dialog-grid>div{min-width:0}
+@media(max-width:900px){.profile-banner{grid-template-columns:auto minmax(0,1fr)}.profile-account{grid-column:1/-1;max-width:none}.profile-grid{grid-template-columns:minmax(0,1fr)}.profile-auto{grid-template-columns:minmax(0,1fr)}.profile-auto-form{justify-content:space-between;flex-wrap:wrap}.wallet-summary-panel{grid-template-columns:minmax(0,1fr)}.wallet-summary-actions{justify-items:start}.wallet-dialog-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.profile-banner{gap:13px;padding:18px}.profile-avatar{width:50px;height:50px;border-radius:16px}.profile-panel{padding:17px}.wallet-topup-form{grid-template-columns:minmax(0,1fr)}.profile-auto-form{align-items:flex-start;flex-direction:column}.top-wallet small{display:none}.top-wallet{padding-inline:11px}.wallet-dialog-content{padding:18px}.wallet-dialog-head h2{font-size:21px}}
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .profile-grid.admin-profile-grid{grid-template-columns:minmax(0,1fr)}
 .profile-panel{min-width:0;padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(155deg,#171719,#111113)}
@@ -272,7 +307,7 @@ aside,header{background:linear-gradient(160deg,#ffffff17,#ffffff07);backdrop-fil
 <div id="toasts" role="status" aria-live="polite"></div>
 <div class="app" hidden>
 <aside>
- <div class="brand"><i class="logo dragon" role="img" aria-label="Nexus Sync Tech logo"></i><div><span class="os"><b>NST</b> OS</span><br><small>Client Service Portal</small></div></div>
+ <div class="brand"><i class="logo dragon" role="img" aria-label="Nexus Sync Tech logo"></i><div><span class="os">Nexus Sync OS</span><br><small>Client Service Portal</small></div></div>
  <div class="space"><i class="logo">NS</i><div><b>Nexus Sync Tech</b><br><small>Company workspace</small></div></div>
  <button id="find"></button>
  <nav id="nav" aria-label="Main"></nav>
@@ -281,6 +316,7 @@ aside,header{background:linear-gradient(160deg,#ffffff17,#ffffff07);backdrop-fil
 <main>
  <header>
   <div class="crumb"><small>NSTOS ›</small> <b id="crumb"></b></div>
+  <button id="topWallet" class="top-wallet" type="button" data-open-wallet hidden><small>Wallet</small><strong id="topWalletBalance">GH₵0.00</strong></button>
   <div class="search"><span id="sIcon" class="dot"></span><input id="q" type="search" placeholder="Search pages and services" aria-label="Search pages and services" autocomplete="off"><kbd>Ctrl K</kbd><div id="hits" class="pop" hidden></div></div>
   <div class="pill"><span id="cIcon"></span><b id="time"></b><small>Thu, Dec 24</small></div>
   <div class="bellwrap"><button id="bell" aria-label="Notifications" aria-expanded="false"></button><div id="notes" class="pop" hidden></div></div>
@@ -327,7 +363,7 @@ const icons={Overview:'M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z',Clien
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[n]}"/></svg>`;
 const log=['Portal opened'];
 const money=n=>'GH₵'+(n/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-let page='Overview',role='client',user='',cart=0,checkoutInvoiceId='',method='Card';
+let page='Overview',role='client',user='',cart=0,checkoutInvoiceId='',checkoutMonths=1,method='Card';
 let profile={name:'',phone:'',walletAutoPay:false};
 let clients=[];
 let sites=[];
@@ -475,6 +511,43 @@ function confirmAction(message,title='Confirm action',confirmLabel='Continue'){
   cancel.focus();
  });
 }
+function openWalletDialog(){
+ if(role!=='client')return;
+ const existing=document.querySelector('.wallet-dialog');
+ if(existing){existing.showModal();return}
+ const dialog=document.createElement('dialog');
+ dialog.className='wallet-dialog';
+ dialog.setAttribute('aria-labelledby','wallet-dialog-title');
+ dialog.innerHTML=`<div class="wallet-dialog-content">
+  <div class="wallet-dialog-head">
+   <div><span class="profile-kicker">Prepaid invoice credit</span><h2 id="wallet-dialog-title">Your wallet</h2><p>Add funds for upcoming invoices. Credits are applied only after Paystack confirms payment.</p></div>
+   <button type="button" class="wallet-dialog-close" aria-label="Close wallet">×</button>
+  </div>
+  <div class="wallet-balance-card"><small>AVAILABLE BALANCE</small><strong>${money(walletBalanceMinor)}</strong><span>Ghana cedis · Available for invoice payments</span></div>
+  <div class="wallet-dialog-grid">
+   <div>
+    <form id="walletTopupForm" class="wallet-topup-form" novalidate>
+     <label>Amount to add (GHS)<input name="amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="e.g. 100.00" required aria-label="Top-up amount in Ghana cedis"></label>
+     <button class="primary" type="submit">Add funds</button>
+    </form>
+    <div class="wallet-note"><span aria-hidden="true">✓</span><span>Payments are processed by Paystack. The portal stores a wallet ledger, not card details; funds are credited only after independent verification.</span></div>
+   </div>
+   <form id="walletSettings" class="profile-auto-form" novalidate>
+    <label><input type="checkbox" name="walletAutoPay" ${profile.walletAutoPay?'checked':''}><span>Automatically pay due invoices from this wallet</span></label>
+    <button type="submit">Save</button>
+   </form>
+  </div>
+  ${walletTopups.length?`<div class="wallet-history"><h3>Top-ups awaiting confirmation</h3>${walletTopups.map(topup=>`<div class="wallet-history-row"><div><b>${money(topup.amount_minor)} top-up pending</b><small>${formatDate(topup.created_at)} · ${esc(topup.reference)}</small></div><button type="button" data-wallet-verify="${esc(topup.reference)}">Check status</button></div>`).join('')}</div>`:''}
+  <div class="wallet-history"><h3>Recent wallet activity</h3>
+   ${walletTransactions.length?walletTransactions.map(item=>`<div class="wallet-history-row"><div><b>${esc(item.description)}</b><small>${formatDate(item.created_at)} · ${esc(item.reference)}</small></div><b class="${item.amount_minor>0?'wallet-credit':'wallet-debit'}">${item.amount_minor>0?'+':'−'}${money(Math.abs(item.amount_minor))}</b></div>`).join(''):'<div class="profile-empty"><b>No wallet activity yet</b><p>Verified top-ups and automatic invoice deductions will appear here.</p></div>'}
+  </div>
+ </div>`;
+ dialog.querySelector('.wallet-dialog-close').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+ dialog.addEventListener('close',()=>dialog.remove());
+ document.body.append(dialog);
+ dialog.showModal();
+}
 function showAuthLinkError(){
  const params=new URLSearchParams(location.hash.slice(1));
  const code=params.get('error_code');
@@ -486,8 +559,17 @@ showAuthLinkError();
 const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Profile','Help'];
 const views={
  Checkout(){const invoice=invoices.find(item=>item.id===checkoutInvoiceId);if(!invoice||invoice.status!=='Due')return box('Checkout','Invoice unavailable','<div class="row">This invoice is no longer available for payment. Return to Invoices and refresh the page.</div>');
-  return box('Checkout',`${invoice.name}, due ${invoice.due}`,`<div class="row"><b>Total</b><b>${money(invoice.amountMinor)}</b></div><div class="methods" role="group" aria-label="Payment method">${['MTN MoMo','Telecel Cash','AT Money','Card'].map(m=>`<button data-method="${m}" aria-pressed="${m===method}">${m}</button>`).join('')}</div>
-  <form id="payForm" novalidate>${method==='Card'?'<small>Card and mobile-money details are entered on Paystack’s secure checkout page.</small>':'<input name="phone" inputmode="numeric" placeholder="Mobile money number, 10 digits" aria-label="Mobile money number">'}<button class="primary">Pay ${money(invoice.amountMinor)}</button></form><p><small>Payments are securely processed by Paystack.</small></p>`)},
+  const service=services.find(item=>item.id===invoice.serviceId);
+  const monthly=service?.per==='month';
+  const total=invoice.amountMinor*checkoutMonths;
+  const walletCredit=monthly&&checkoutMonths>1?(checkoutMonths-1)*invoice.amountMinor:0;
+  return box('Checkout',`${invoice.name}, due ${invoice.due}`,`<div class="row"><b>${monthly?'Payment period':'Total'}</b><b>${money(invoice.amountMinor)}${monthly?` for ${checkoutMonths} month${checkoutMonths===1?'':'s'}`:''}</b></div>
+  ${monthly?`<label class="checkout-months">Months to pay
+   <select name="checkoutMonths" id="checkoutMonths">${Array.from({length:12},(_,i)=>i+1).map(month=>`<option value="${month}" ${month===checkoutMonths?'selected':''}>${month} month${month===1?'':'s'} · ${money(invoice.amountMinor*month)}</option>`).join('')}</select>
+  </label>
+  <div class="wallet-credit-preview"><span>Amount credited to wallet after this payment</span><b>${money(walletCredit)}</b></div>`:''}
+  <div class="row"><b>Total charged</b><b>${money(total)}</b></div><div class="methods" role="group" aria-label="Payment method">${['MTN MoMo','Telecel Cash','AT Money','Card'].map(m=>`<button data-method="${m}" aria-pressed="${m===method}">${m}</button>`).join('')}</div>
+  <form id="payForm" novalidate>${method==='Card'?'<small>Card and mobile-money details are entered on Paystack’s secure checkout page.</small>':'<input name="phone" inputmode="numeric" placeholder="Mobile money number, 10 digits" aria-label="Mobile money number">'}<button class="primary">Pay ${money(total)}</button></form><p><small>Payments are securely processed by Paystack.</small></p>`)},
  Invoices:()=>box('Invoices','One for each service period',
   invoicesForDisplay().map((invoice,i)=>row(invoice.reference||`INV-${i+1}`,`${invoice.name}, ${money(invoice.amountMinor)}, due ${invoice.due}`,
    tag(invoice.status)+(role==='admin'?` <button class="tag bad" data-invoice-remove="${i}">Remove</button>`:invoice.status==='Due'?` <button class="primary" data-invoice-pay="${i}">Pay now</button>`:''),'Invoices')).join('')),
@@ -510,27 +592,11 @@ const views={
      </form>
      <div class="profile-email"><small>Sign-in email</small><b>${esc(user||'Not available')}</b><small>Your sign-in email is managed by your account.</small></div>
     </section>
-    ${role==='client'?`<section class="profile-panel">
-     <div class="profile-panel-head"><div><span class="profile-kicker">Prepaid invoice credit</span><h2>Wallet balance</h2><p>Add funds for upcoming invoices. Credits are applied only after Paystack confirms payment.</p></div><span class="wallet-mark" aria-hidden="true">₵</span></div>
-     <div class="wallet-balance-card"><small>AVAILABLE BALANCE</small><strong>${money(walletBalanceMinor)}</strong><span>Ghana cedis · Available for invoice payments</span></div>
-     <form id="walletTopupForm" class="wallet-topup-form" novalidate>
-      <label>Amount to add (GHS)<input name="amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="e.g. 100.00" required aria-label="Top-up amount in Ghana cedis"></label>
-      <button class="primary" type="submit">Add funds</button>
-     </form>
-     <div class="wallet-note"><span aria-hidden="true">✓</span><span>Payments are processed by Paystack. The portal stores your wallet ledger, not card details; funds are credited only after independent payment verification.</span></div>
-     ${walletTopups.length?`<div class="wallet-history"><h3>Top-ups awaiting confirmation</h3>${walletTopups.map(topup=>`<div class="wallet-history-row"><div><b>${money(topup.amount_minor)} top-up pending</b><small>${formatDate(topup.created_at)} · ${esc(topup.reference)}</small></div><button type="button" data-wallet-verify="${esc(topup.reference)}">Check status</button></div>`).join('')}</div>`:''}
-     <div class="wallet-history"><h3>Recent wallet activity</h3>
-      ${walletTransactions.length?walletTransactions.map(item=>`<div class="wallet-history-row"><div><b>${esc(item.description)}</b><small>${formatDate(item.created_at)} · ${esc(item.reference)}</small></div><b class="${item.amount_minor>0?'wallet-credit':'wallet-debit'}">${item.amount_minor>0?'+':'−'}${money(Math.abs(item.amount_minor))}</b></div>`).join(''):'<div class="profile-empty"><b>No wallet activity yet</b><p>Verified top-ups and automatic invoice deductions will appear here.</p></div>'}
-     </div>
+    ${role==='client'?`<section class="profile-panel wallet-summary-panel">
+     <div class="profile-panel-head"><div><span class="profile-kicker">Prepaid invoice credit</span><h2>Wallet</h2><p>Manage balance, top-ups, activity and automatic invoice payments.</p></div><span class="wallet-mark" aria-hidden="true">₵</span></div>
+     <div class="wallet-summary-actions"><strong>${money(walletBalanceMinor)}</strong><button class="primary" type="button" data-open-wallet>Open wallet</button></div>
     </section>`:''}
    </div>
-   ${role==='client'?`<section class="profile-panel profile-auto">
-    <div class="profile-panel-head"><div><span class="profile-kicker">Convenience</span><h2>Automatic wallet payments</h2><p>Let the portal pay due invoices from your available balance. If the balance is too low, the invoice remains due.</p></div></div>
-    <form id="walletSettings" class="profile-auto-form" novalidate>
-     <label><input type="checkbox" name="walletAutoPay" ${profile.walletAutoPay?'checked':''}><span>Automatically use my wallet balance for due invoices</span></label>
-     <button type="submit">Save preference</button>
-    </form>
-   </section>`:''}
   </div>`;
  },
  Help:()=>box('Help & support','Common questions',[['How do I pay?','Open Services or Invoices and choose Pay now.'],['Where are my receipts?','Recorded payments are listed under Payments.'],['A website is offline','Contact Nexus Sync Tech with the website address.']].map(([q,a])=>row(q,a,'','Help')).join('')),
@@ -589,6 +655,11 @@ function render(){
  $('crumb').textContent=page==='NotFound'?'Page not found':page;
  $('who').innerHTML=`<i class="av">${role==='admin'?'A':'C'}</i><div><b>${esc(role==='admin'?'NST Administrator':profile.name||'Client account')}</b><br><small>${esc(user)}</small></div>`;
  $('view').innerHTML=views[page]();
+ const topWallet=$('topWallet');
+ topWallet.hidden=role!=='client';
+ topWallet.classList.toggle('visible',role==='client');
+ topWallet.setAttribute('aria-label',`Open wallet, balance ${money(walletBalanceMinor)}`);
+ $('topWalletBalance').textContent=money(walletBalanceMinor);
  $('out').innerHTML=ic('out')+'Sign out';
  const open=services.filter(x=>x.status!=='Paid');
  $('bell').innerHTML=ic('bell')+(open.length?`<b>${open.length}</b>`:'');
@@ -600,6 +671,7 @@ document.addEventListener('click',async e=>{
  if(!e.target.closest('.bellwrap'))pop('notes',false);
  if(!e.target.closest('.search'))pop('hits',false);
  if(!b)return;
+ if(b.dataset.openWallet!==undefined)return openWalletDialog();
  if(b.id==='bell')return pop('notes',$('notes').hidden);
  if(b.id==='out'){
   withButtonLoading(b,'Signing out…',async()=>{
@@ -626,6 +698,8 @@ document.addEventListener('click',async e=>{
    const result=await apiPost('/api/wallet/verify-topup',{reference:b.dataset.walletVerify});
    await loadRealData();
    render();
+   const walletDialog=document.querySelector('.wallet-dialog');
+   if(walletDialog){walletDialog.close();openWalletDialog()}
    if(result.status==='paid')toast(`${money(result.amountMinor)} added to your wallet`);
    else if(result.status==='failed')toast('This top-up was not completed.',true);
    else toast('Paystack is still processing this top-up. Check again shortly.');
@@ -696,6 +770,7 @@ document.addEventListener('click',async e=>{
   const invoice=invoices[Number(b.dataset.invoicePay)];
   if(role==='admin'||!invoice?.id||invoice.status!=='Due')return;
   checkoutInvoiceId=invoice.id;
+  checkoutMonths=1;
   page='Checkout';
   render();
   return
@@ -935,6 +1010,12 @@ document.addEventListener('submit',e=>{
  const label=form.id==='login'?'Signing in…':form.id==='accountSetupForm'?'Setting up…':form.id==='payForm'?'Connecting to Paystack…':form.id==='walletTopupForm'?'Preparing top-up…':form.id==='add'?'Sending invite…':form.id==='prof'||form.id==='walletSettings'?'Saving…':form.id==='addWebsite'?'Adding website…':form.id==='addService'?'Adding service…':'Working…';
  withButtonLoading(submitter,label,()=>handleFormSubmit(e));
 });
+document.addEventListener('change',e=>{
+ if(e.target.id==='checkoutMonths'){
+  checkoutMonths=Math.min(12,Math.max(1,Number(e.target.value)||1));
+  render();
+ }
+});
 async function handleFormSubmit(e){
  const f=e.target,d=Object.fromEntries(new FormData(f));
  if(f.id==='accountSetupForm'){
@@ -1033,7 +1114,7 @@ async function handleFormSubmit(e){
   const invoice=invoices.find(item=>item.id===checkoutInvoiceId&&item.status==='Due');
   if(!invoice)return toast('This invoice is no longer open. Return to Invoices and refresh the page.',true);
   try{
-   const result=await apiPost('/api/payments/initialize',{invoiceId:invoice.id});
+   const result=await apiPost('/api/payments/initialize',{invoiceId:invoice.id,months:checkoutMonths});
    const checkout=new URL(result.authorizationUrl);
    if(checkout.protocol==='https:'&&checkout.hostname==='checkout.paystack.com')location.assign(checkout.toString());
    else toast('Paystack returned an invalid checkout address.',true);

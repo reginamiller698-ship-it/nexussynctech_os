@@ -19,8 +19,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const { user } = await authenticate(req);
     const body = bodyObject(req.body);
     const invoiceId = typeof body.invoiceId === 'string' ? body.invoiceId : '';
+    const months = body.months === undefined ? 1 : body.months;
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(invoiceId)) {
       throw new HttpError(400, 'Choose a valid invoice to pay.');
+    }
+    if (!Number.isSafeInteger(months) || typeof months !== 'number' || months < 1 || months > 12) {
+      throw new HttpError(400, 'Choose between 1 and 12 months.');
     }
     if (!user.email) throw new HttpError(400, 'Your account needs an email address before you can pay.');
     env('PAYSTACK_SECRET_KEY');
@@ -32,6 +36,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       p_user_id: user.id,
       p_invoice_id: invoiceId,
       p_reference: reference,
+      p_months: months,
     });
     if (createError || !paymentId) {
       if (createError?.code === 'P0001') throw new HttpError(409, 'This invoice cannot be paid right now.');
