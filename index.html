@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080809">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Nexus Sync Tech client service portal</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/pwa-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="claude:search" content="A dark dashboard for managing clients, websites, hosting and domain services, and payments. Switch between administrator and client views, add clients and record payments. Uses sample data.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
 <style>
@@ -1618,6 +1624,11 @@ if(supabase){
 }else{
  toast('Supabase is not configured. The portal is in setup mode.',true);
  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+}
+</script>
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(error=>console.error('PWA service worker registration failed:',error)));
 }
 </script>
 </body>

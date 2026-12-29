@@ -29,6 +29,8 @@ Supabase's default email sender is intended for testing. Configure a production 
 
 Import the project into Vercel with the repository root as the project root. The Vite build produces `dist/`; API handlers in `api/` become Vercel Functions. Add all variables from `.env.example` to Vercel's production environment. Set `APP_BASE_URL` to the production HTTPS origin and register `https://<your-domain>/api/payments/webhook` in the Paystack dashboard. Do not deploy with test credentials when accepting live payments.
 
+The portal is installable as a PWA from its HTTPS production origin. Its service worker caches the app shell and static assets for offline startup, but never caches API responses or Supabase data; sign-in, wallet, invoice, and payment operations require a network connection.
+
 Vercel Node Functions support the Paystack API and webhook flow. Supabase Free is suitable for initial setup, but its projects can pause after a week without activity and include 500 MB of database storage; use an always-on paid Supabase plan and configure backups before relying on the portal for business operations.
 
 ## Initial data and workflow
