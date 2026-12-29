@@ -85,6 +85,9 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #toasts{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:20;display:grid;gap:10px;width:min(340px,calc(100% - 32px))}
 .toast{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--black);border:1px solid var(--line);border-left:4px solid #86d3a4;border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px #000a}
 .toast.err{border-left-color:#f08b8b}.toast button{padding:2px 10px}
+.action-spinner{width:14px;height:14px;flex:none;border:2px solid #ffffff50;border-top-color:currentColor;border-radius:50%;animation:action-spin .7s linear infinite}
+.button-loading{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;cursor:wait!important;opacity:.8}
+@keyframes action-spin{to{transform:rotate(360deg)}}
 .confirm-dialog{position:fixed;inset:0;width:min(440px,calc(100% - 32px));height:fit-content;max-width:none;margin:auto;padding:0;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(150deg,#1b1b1e,#0c0c0e);color:var(--text);box-shadow:0 28px 90px #000c}
 .confirm-dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
 .confirm-content{display:grid;gap:13px;padding:25px}
@@ -306,7 +309,7 @@ async function loadRealData(){
   if(cardError)throw new Error(`Could not load saved cards: ${cardError.message}`);
   cards=(cardRows||[]);
  }else cards=[];
- sites=(websiteResult.data||[]).map(s=>({id:s.id,name:s.name,url:s.url,status:s.status==='online'?'Online':s.status==='offline'?'Offline':'Unknown',checked:s.checked_at?new Date(s.checked_at).toLocaleString('en-GH'):'Not checked yet'}));
+ sites=(websiteResult.data||[]).map(s=>({id:s.id,name:s.name,url:s.url,status:s.status==='online'?'Online':s.status==='offline'?'Offline':'Not checked',checked:s.checked_at?new Date(s.checked_at).toLocaleString('en-GH'):'Not checked yet'}));
  const openInvoiceMap=new Map((invoiceResult.data||[]).filter(i=>i.status==='open').map(i=>[i.service_id,i]));
  invoices=(invoiceResult.data||[]).map(invoice=>{
   const service=serviceResult.data?.find(s=>s.id===invoice.service_id);
@@ -335,8 +338,31 @@ const renewalRows=()=>services.map((s,i)=>{
 }).join('');
 const invoicesForDisplay=()=>invoices;
 const siteRows=()=>sites.map((s,i)=>row(s.name,`${s.url}. Last checked ${s.checked}`,
- tag(s.status)+(role==='admin'?` <button data-site-check="${i}">Check now</button> <button data-site-status="${i}" data-status="online">Set online</button> <button class="tag bad" data-site-status="${i}" data-status="offline">Set offline</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
+ tag(s.status)+` <button data-site-check="${i}">${role==='admin'?'Check now':'Check status'}</button>`+(role==='admin'?` <button data-site-status="${i}" data-status="online">Set online</button> <button class="tag bad" data-site-status="${i}" data-status="offline">Set offline</button> <button class="tag bad" data-site-remove="${i}">Remove</button>`:''),'Websites')).join('');
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span>${esc(msg)}</span><button aria-label="Dismiss">×</button>`;t.lastChild.onclick=()=>t.remove();$('toasts').append(t);setTimeout(()=>t.remove(),4500)}
+function withButtonLoading(button,label,action){
+ if(!button||button.dataset.loading==='true')return;
+ const originalHtml=button.innerHTML;
+ const wasDisabled=button.disabled;
+ const spinner=document.createElement('span');
+ spinner.className='action-spinner';
+ spinner.setAttribute('aria-hidden','true');
+ button.dataset.loading='true';
+ button.disabled=true;
+ button.setAttribute('aria-busy','true');
+ button.classList.add('button-loading');
+ button.replaceChildren(spinner,document.createTextNode(label));
+ return Promise.resolve().then(action).catch(error=>{
+  toast(error instanceof Error?error.message:'The action could not be completed. Please try again.',true);
+ }).finally(()=>{
+  if(!button.isConnected)return;
+  button.innerHTML=originalHtml;
+  button.disabled=wasDisabled;
+  button.removeAttribute('aria-busy');
+  button.classList.remove('button-loading');
+  delete button.dataset.loading;
+ });
+}
 function confirmAction(message,title='Confirm action',confirmLabel='Continue'){
  return new Promise(resolve=>{
   const dialog=document.createElement('dialog');
@@ -444,9 +470,9 @@ function render(){
  const signedIn=!document.querySelector('.app').hidden;
  const slug='#'+page.toLowerCase();
  if(signedIn&&page!=='NotFound'&&location.hash!==slug)history.replaceState(null,'',slug);
- const due=services.filter(x=>x.status!=='Paid').length;
+ const navCounts={Clients:clients.length,Websites:sites.length,Services:services.length,Invoices:invoices.length,Payments:payments.length};
  $('nav').innerHTML=pages.map(p=>(p==='Overview'?'<span class="group">Workspace</span>':p==='Profile'?'<span class="group">Account</span>':p==='Services'?'<span class="group">Billing</span>':'')+
-  `<button data-go="${p}" title="${p}" aria-label="${p}" ${p===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[p]}"/></svg><span class="label">${p}</span>${p==='Services'&&due?`<span class="count" title="Not yet paid">${due}</span>`:''}</button>`).join('');
+  `<button data-go="${p}" title="${p}" aria-label="${p}" ${p===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[p]}"/></svg><span class="label">${p}</span>${Object.prototype.hasOwnProperty.call(navCounts,p)?`<span class="count" title="${navCounts[p]} ${p.toLowerCase()}">${navCounts[p]}</span>`:''}</button>`).join('');
  $('crumb').textContent=page==='NotFound'?'Page not found':page;
  $('who').innerHTML=`<i class="av">${role==='admin'?'A':'C'}</i><div><b>${esc(role==='admin'?'NST Administrator':profile.name||'Client account')}</b><br><small>${esc(user)}</small></div>`;
  $('view').innerHTML=views[page]();
@@ -463,54 +489,66 @@ document.addEventListener('click',async e=>{
  if(!b)return;
  if(b.id==='bell')return pop('notes',$('notes').hidden);
  if(b.id==='out'){
-  if(supabase){supabase.auth.signOut().then(()=>signed(false))}
-  else signed(false);
-  history.replaceState(null,'',location.pathname+location.search);
-  toast('You’ve signed out');
+  withButtonLoading(b,'Signing out…',async()=>{
+   if(supabase){const {error}=await supabase.auth.signOut();if(error)throw error}
+   signed(false);
+   history.replaceState(null,'',location.pathname+location.search);
+   toast('You’ve signed out');
+  });
   return
  }
  if(b.id==='forgot'){
   const v=$('lu').value;
   if(!/.+@.+/.test(v))return toast('Enter your email first',true);
   if(!supabase)return toast('Supabase is not configured.',true);
-  supabase.auth.resetPasswordForEmail(v,{redirectTo:location.origin+'/'}).then(({error})=>toast(error?`Could not send reset email: ${error.message}`:'If the account exists, a reset link will be sent.'));
+  withButtonLoading(b,'Sending…',async()=>{
+   const {error}=await supabase.auth.resetPasswordForEmail(v,{redirectTo:location.origin+'/'});
+   if(error)throw new Error(`Could not send reset email: ${error.message}`);
+   toast('If the account exists, a reset link will be sent.');
+  });
   return
  }
  if(b.dataset.cardAuthorize!==undefined){
   if(!supabase)return toast('Supabase is not configured.',true);
-  apiPost('/api/payments/authorize-card',{}).then(result=>{
+  withButtonLoading(b,'Connecting…',async()=>{
+   const result=await apiPost('/api/payments/authorize-card',{});
    const checkout=new URL(result.authorizationUrl);
    if(checkout.protocol==='https:'&&checkout.hostname==='checkout.paystack.com')location.assign(checkout.toString());
-   else toast('Paystack returned an invalid checkout address.',true);
-  }).catch(err=>toast(err.message,true));
+   else throw new Error('Paystack returned an invalid checkout address.');
+  });
   return
  }
  if(b.dataset.cardRemove){
-  apiPost('/api/payments/remove-card',{authorizationId:b.dataset.cardRemove}).then(()=>{
+  withButtonLoading(b,'Removing…',async()=>{
+   await apiPost('/api/payments/remove-card',{authorizationId:b.dataset.cardRemove});
    cards=cards.filter(card=>card.id!==b.dataset.cardRemove);
    profile.autoCharge=false;
    toast('Saved card removed');
    render();
-  }).catch(err=>toast(err.message,true));
+  });
   return
  }
  if(b.dataset.siteCheck){
   const site=sites[Number(b.dataset.siteCheck)];
   if(!site?.id)return toast('Website is not available for checking.',true);
-  apiPost('/api/websites/check',{websiteId:site.id}).then(result=>{
-  toast(result.status==='cached'?'Recent website status loaded':`Website check: ${result.status}`);
-  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
-  }).catch(err=>toast(err.message,true));
+  withButtonLoading(b,'Checking…',async()=>{
+   const result=await apiPost('/api/websites/check',{websiteId:site.id});
+   toast(result.status==='cached'?'Recent website status loaded':`Website check: ${result.status}`);
+   await loadRealData();
+   render();
+  });
   return
  }
  if(b.dataset.siteRemove){
   const site=sites[Number(b.dataset.siteRemove)];
   if(!site?.id||!supabase)return;
   if(!await confirmAction(`Remove ${site.name}?`,'Remove website','Remove'))return;
-  supabase.from('websites').delete().eq('id',site.id).then(({error})=>{
-  if(error)return toast(`Could not remove website: ${error.message}`,true);
-  toast('Website removed');
-  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  withButtonLoading(b,'Removing…',async()=>{
+   const {error}=await supabase.from('websites').delete().eq('id',site.id);
+   if(error)throw new Error(`Could not remove website: ${error.message}`);
+   toast('Website removed');
+   await loadRealData();
+   render();
   });
   return
  }
@@ -518,10 +556,16 @@ document.addEventListener('click',async e=>{
   const client=clients[Number(b.dataset.clientRemove)];
   if(!client?.id||!supabase)return;
   if(!await confirmAction(`Remove ${client.name} and all linked websites, services, invoices, and payments?`,'Remove client','Remove client'))return;
-  supabase.rpc('delete_client_as_admin',{p_client_id:client.id}).then(({error})=>{
-   if(error)return toast(error.message.includes('paid client history')?'Paid client invoices and payment history are preserved; this client cannot be deleted.':error.message.includes('unresolved payment attempts')?'This client has an unresolved payment attempt. Verify or wait for it before deleting.':`Could not remove client: ${error.message}`,true);
+  withButtonLoading(b,'Removing…',async()=>{
+   const {error}=await supabase.rpc('delete_client_as_admin',{p_client_id:client.id});
+   if(error){
+    if(error.message.includes('paid client history'))throw new Error('Paid client invoices and payment history are preserved; this client cannot be deleted.');
+    if(error.message.includes('unresolved payment attempts'))throw new Error('This client has an unresolved payment attempt. Verify or wait for it before deleting.');
+    throw new Error(`Could not remove client: ${error.message}`);
+   }
    toast('Client removed');
-   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+   await loadRealData();
+   render();
   });
   return
  }
@@ -529,13 +573,15 @@ document.addEventListener('click',async e=>{
   const invoice=invoices[Number(b.dataset.invoiceRemove)];
   if(!invoice?.id||!supabase)return;
   if(!await confirmAction(`Remove ${invoice.reference}? Paid invoices cannot be removed.`,'Remove invoice','Remove invoice'))return;
-  supabase.from('invoices').select('status').eq('id',invoice.id).maybeSingle().then(async ({data,error})=>{
-   if(error)return toast(`Could not verify invoice: ${error.message}`,true);
-   if(data?.status==='paid')return toast('Paid invoices are preserved and cannot be removed.',true);
+  withButtonLoading(b,'Removing…',async()=>{
+   const {data,error}=await supabase.from('invoices').select('status').eq('id',invoice.id).maybeSingle();
+   if(error)throw new Error(`Could not verify invoice: ${error.message}`);
+   if(data?.status==='paid')throw new Error('Paid invoices are preserved and cannot be removed.');
    const {error:deleteError}=await supabase.from('invoices').delete().eq('id',invoice.id).eq('status','open');
-   if(deleteError)return toast(`Could not remove invoice: ${deleteError.message}`,true);
+   if(deleteError)throw new Error(`Could not remove invoice: ${deleteError.message}`);
    toast('Invoice removed');
-   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+   await loadRealData();
+   render();
   });
   return
  }
@@ -552,10 +598,12 @@ document.addEventListener('click',async e=>{
   if(!payment?.id||!supabase)return;
   if(payment.state==='Paid')return toast('Paid payment records are preserved and cannot be removed.',true);
   if(!await confirmAction(`Remove payment ${payment.name}?`,'Remove payment','Remove payment'))return;
-  supabase.from('payments').delete().eq('reference',payment.id).neq('status','paid').then(({error})=>{
-   if(error)return toast(`Could not remove payment: ${error.message}`,true);
+  withButtonLoading(b,'Removing…',async()=>{
+   const {error}=await supabase.from('payments').delete().eq('reference',payment.id).neq('status','paid');
+   if(error)throw new Error(`Could not remove payment: ${error.message}`);
    toast('Payment record removed');
-   loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+   await loadRealData();
+   render();
   });
   return
  }
@@ -564,24 +612,28 @@ document.addEventListener('click',async e=>{
    if(!site?.id||!supabase)return;
    const status=b.dataset.status==='online'?'online':'offline';
    const checkedAt=new Date().toISOString();
-   supabase.from('websites').update({
+   withButtonLoading(b,'Updating…',async()=>{
+    const {error}=await supabase.from('websites').update({
     status,
     checked_at:checkedAt,
     check_message:`Manual status set to ${status} by administrator`
-   }).eq('id',site.id).then(({error})=>{
-    if(error)return toast(`Could not update website status: ${error.message}`,true);
+    }).eq('id',site.id);
+    if(error)throw new Error(`Could not update website status: ${error.message}`);
     toast(`${site.name} set ${status}`);
-    loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+    await loadRealData();
+    render();
    });
    return
   }
  if(b.dataset.issueInvoice){
   const service=services[Number(b.dataset.issueInvoice)];
   if(!service?.id||!supabase)return;
-  supabase.rpc('create_invoice_for_service',{p_service_id:service.id,p_due_on:service.dueRaw||null}).then(({error})=>{
-  if(error)return toast(`Could not issue invoice: ${error.message}`,true);
-  toast('Invoice issued');
-  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  withButtonLoading(b,'Issuing…',async()=>{
+   const {error}=await supabase.rpc('create_invoice_for_service',{p_service_id:service.id,p_due_on:service.dueRaw||null});
+   if(error)throw new Error(`Could not issue invoice: ${error.message}`);
+   toast('Invoice issued');
+   await loadRealData();
+   render();
   });
   return
  }
@@ -592,20 +644,24 @@ document.addEventListener('click',async e=>{
    if(!entered)return;
    if(!/^\d{4}-\d{2}-\d{2}$/.test(entered))return toast('Enter a valid expiry date in YYYY-MM-DD format.',true);
    if(entered<new Date().toISOString().slice(0,10))return toast('Expiry date cannot be in the past.',true);
-   supabase.from('services').update({expires_on:entered}).eq('id',service.id).then(({error})=>{
-    if(error)return toast(`Could not update expiry: ${error.message}`,true);
+   withButtonLoading(b,'Saving…',async()=>{
+    const {error}=await supabase.from('services').update({expires_on:entered}).eq('id',service.id);
+    if(error)throw new Error(`Could not update expiry: ${error.message}`);
     toast(`Expiry set to ${formatDate(entered)}`);
-    loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+    await loadRealData();
+    render();
    });
    return
   }
  if(b.dataset.toggleService){
   const service=services[Number(b.dataset.toggleService)];
   if(!service?.id||!supabase)return;
-  supabase.from('services').update({active:!service.active}).eq('id',service.id).then(({error})=>{
-  if(error)return toast(`Could not update service: ${error.message}`,true);
-  toast(service.active?'Service deactivated':'Service reactivated');
-  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  withButtonLoading(b,service.active?'Deactivating…':'Reactivating…',async()=>{
+   const {error}=await supabase.from('services').update({active:!service.active}).eq('id',service.id);
+   if(error)throw new Error(`Could not update service: ${error.message}`);
+   toast(service.active?'Service deactivated':'Service reactivated');
+   await loadRealData();
+   render();
   });
   return
  }
@@ -613,10 +669,16 @@ document.addEventListener('click',async e=>{
   const service=services[Number(b.dataset.serviceRemove)];
   if(!service?.id||!supabase)return;
   if(!await confirmAction(`Remove ${service.name}? Unpaid invoices and failed payment attempts will also be removed. Resolve pending attempts first.`,'Remove service','Remove service'))return;
-  supabase.rpc('delete_service_as_admin',{p_service_id:service.id}).then(({error})=>{
-  if(error)return toast(error.message.includes('paid service history')?'Paid service history is preserved and cannot be deleted.':error.message.includes('unresolved payment attempts')?'This service has an unresolved payment attempt. Verify or wait for it before deleting.':`Could not remove service: ${error.message}`,true);
-  toast('Service removed');
-  loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+  withButtonLoading(b,'Removing…',async()=>{
+   const {error}=await supabase.rpc('delete_service_as_admin',{p_service_id:service.id});
+   if(error){
+    if(error.message.includes('paid service history'))throw new Error('Paid service history is preserved and cannot be deleted.');
+    if(error.message.includes('unresolved payment attempts'))throw new Error('This service has an unresolved payment attempt. Verify or wait for it before deleting.');
+    throw new Error(`Could not remove service: ${error.message}`);
+   }
+   toast('Service removed');
+   await loadRealData();
+   render();
   });
   return
  }
@@ -631,10 +693,12 @@ document.addEventListener('click',async e=>{
   if(!x)return;
   if(role==='admin'){
    if(!supabase||!x.id)return toast('This service is not available for real invoicing.',true);
-   supabase.rpc('create_invoice_for_service',{p_service_id:x.id,p_due_on:x.dueRaw||null}).then(({error})=>{
-    if(error)return toast(`Could not issue invoice: ${error.message}`,true);
+   withButtonLoading(b,'Issuing…',async()=>{
+    const {error}=await supabase.rpc('create_invoice_for_service',{p_service_id:x.id,p_due_on:x.dueRaw||null});
+    if(error)throw new Error(`Could not issue invoice: ${error.message}`);
     toast('Invoice issued');
-    loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
+    await loadRealData();
+    render();
    });
   }else{
    if(!x.invoiceId)return toast('This service does not have an open invoice. Ask the administrator to issue one.',true);
@@ -756,8 +820,15 @@ document.addEventListener('click',event=>{
   });
  }
 });
-document.addEventListener('submit',async e=>{
+document.addEventListener('submit',e=>{
  e.preventDefault();
+ const form=e.target;
+ const submitter=e.submitter||form.querySelector('button[type="submit"],button:not([type])');
+ if(!submitter||submitter.dataset.loading==='true')return;
+ const label=form.id==='login'?'Signing in…':form.id==='accountSetupForm'?'Setting up…':form.id==='payForm'?'Connecting to Paystack…':form.id==='add'?'Sending invite…':form.id==='prof'?'Saving…':form.id==='cardSettings'?'Saving…':form.id==='addWebsite'?'Adding website…':form.id==='addService'?'Adding service…':'Working…';
+ withButtonLoading(submitter,label,()=>handleFormSubmit(e));
+});
+async function handleFormSubmit(e){
  const f=e.target,d=Object.fromEntries(new FormData(f));
  if(f.id==='accountSetupForm'){
   if(!supabase||!session)return toast('Your invitation session has expired. Ask the administrator to send a new invitation.',true);
@@ -849,7 +920,7 @@ document.addEventListener('submit',async e=>{
   }catch(err){toast(err.message,true)}
  }
  render();
-});
+}
 const route=()=>{const h=location.hash.slice(1);if(h)page=Object.keys(views).find(p=>p.toLowerCase()===h)||'NotFound';render()};
 addEventListener('hashchange',route);
 function pop(id,open){$(id).hidden=!open;if(id==='notes')$('bell').setAttribute('aria-expanded',open)}
