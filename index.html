@@ -117,6 +117,9 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .checkout-months select{width:100%;min-height:44px;border-radius:99px}
 .wallet-credit-preview{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;padding:12px 14px;border:1px solid #86d3a426;border-radius:14px;background:#86d3a40a;color:#c9e8d2;font-size:12px}
 .wallet-credit-preview b{white-space:nowrap}
+.wallet-dialog-grid .profile-auto-form{min-width:0}
+.wallet-dialog-grid .profile-auto-form label{min-width:0}
+.wallet-dialog-grid .profile-auto-form label span{min-width:0;overflow-wrap:anywhere}
 .profile-page{display:grid;gap:18px}
 .profile-banner{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(180px,auto);align-items:center;gap:18px;padding:24px;border:1px solid #ffffff24;border-radius:26px;background:radial-gradient(ellipse at 92% 10%,#ffffff18,transparent 42%),linear-gradient(145deg,#19191c,#0b0b0c);box-shadow:inset 0 1px #ffffff12}
 .profile-avatar{display:grid;width:64px;height:64px;place-items:center;border:1px solid #ffffff35;border-radius:20px;background:#ffffff0b;font-size:23px;font-weight:800}
@@ -125,9 +128,11 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .profile-intro p{margin-top:5px;color:var(--mute);font-size:13px;line-height:1.55}
 .profile-account{display:grid;gap:5px;max-width:260px;min-width:0;padding:12px 15px;border:1px solid var(--line);border-radius:15px;background:#0005}
 .profile-account b{overflow-wrap:anywhere;font-size:12px}
-.wallet-summary-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+.wallet-summary-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;align-self:start}
 .wallet-summary-panel .profile-panel-head{margin:0}
-.wallet-summary-actions{display:grid;justify-items:end;gap:8px}
+.wallet-summary-actions{display:grid;justify-items:end;gap:10px}
+.wallet-summary-actions .wallet-summary-balance{display:flex;align-items:center;gap:10px}
+.wallet-summary-actions .wallet-mark{width:38px;height:38px;border-radius:12px}
 .wallet-summary-actions strong{font-size:22px}
 .wallet-dialog{width:min(680px,calc(100% - 32px));max-width:none;height:fit-content;max-height:min(86vh,760px);margin:auto;padding:0;border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(155deg,#1b1b1f,#0b0b0c);color:var(--text);box-shadow:0 28px 90px #000c;overflow:hidden}
 .wallet-dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
@@ -141,9 +146,13 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .wallet-dialog .profile-auto-form{margin:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff04}
 .wallet-dialog-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.75fr);gap:14px}
 .wallet-dialog-grid>div{min-width:0}
+.wallet-dialog-grid .wallet-topup-form{grid-template-columns:minmax(0,1fr) auto}
+.wallet-dialog-grid .wallet-topup-form label{min-width:0}
+.wallet-dialog-grid .wallet-topup-form input{min-width:0}
 @media(max-width:900px){.profile-banner{grid-template-columns:auto minmax(0,1fr)}.profile-account{grid-column:1/-1;max-width:none}.profile-grid{grid-template-columns:minmax(0,1fr)}.profile-auto{grid-template-columns:minmax(0,1fr)}.profile-auto-form{justify-content:space-between;flex-wrap:wrap}.wallet-summary-panel{grid-template-columns:minmax(0,1fr)}.wallet-summary-actions{justify-items:start}.wallet-dialog-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.profile-banner{gap:13px;padding:18px}.profile-avatar{width:50px;height:50px;border-radius:16px}.profile-panel{padding:17px}.wallet-topup-form{grid-template-columns:minmax(0,1fr)}.profile-auto-form{align-items:flex-start;flex-direction:column}.top-wallet small{display:none}.top-wallet{padding-inline:11px}.wallet-dialog-content{padding:18px}.wallet-dialog-head h2{font-size:21px}}
-.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:520px){.profile-banner{gap:13px;padding:18px}.profile-avatar{width:50px;height:50px;border-radius:16px}.profile-panel{padding:17px}.wallet-topup-form{grid-template-columns:minmax(0,1fr)}.profile-auto-form{align-items:flex-start;flex-direction:column}.top-wallet small{display:none}.top-wallet{padding-inline:11px}.wallet-dialog-content{padding:18px}.wallet-dialog-head h2{font-size:21px}.wallet-summary-actions{justify-items:stretch}.wallet-summary-actions .wallet-summary-balance{justify-content:space-between}.wallet-summary-actions button{width:100%}}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.profile-grid>*{min-width:0}
 .profile-grid.admin-profile-grid{grid-template-columns:minmax(0,1fr)}
 .profile-panel{min-width:0;padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(155deg,#171719,#111113)}
 .profile-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
@@ -179,6 +188,7 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .wallet-mark{display:grid;width:42px;height:42px;flex:none;place-items:center;border:1px solid #ffffff20;border-radius:13px;background:#080809;font-size:17px}
 .wallet-note{display:flex;align-items:flex-start;gap:10px;margin-top:13px;padding:12px 14px;border:1px solid #86d3a426;border-radius:14px;background:#86d3a40a;color:#c9e8d2;font-size:11px;line-height:1.55}
 .wallet-note span{flex:none}
+.wallet-note span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .profile-auto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
 .profile-auto .profile-panel-head{margin:0}
 .profile-auto-form{display:flex;align-items:center;gap:12px;margin:0}
@@ -593,8 +603,8 @@ const views={
      <div class="profile-email"><small>Sign-in email</small><b>${esc(user||'Not available')}</b><small>Your sign-in email is managed by your account.</small></div>
     </section>
     ${role==='client'?`<section class="profile-panel wallet-summary-panel">
-     <div class="profile-panel-head"><div><span class="profile-kicker">Prepaid invoice credit</span><h2>Wallet</h2><p>Manage balance, top-ups, activity and automatic invoice payments.</p></div><span class="wallet-mark" aria-hidden="true">₵</span></div>
-     <div class="wallet-summary-actions"><strong>${money(walletBalanceMinor)}</strong><button class="primary" type="button" data-open-wallet>Open wallet</button></div>
+     <div class="profile-panel-head"><div><span class="profile-kicker">Prepaid invoice credit</span><h2>Wallet</h2><p>Manage balance, top-ups, activity and automatic invoice payments.</p></div></div>
+     <div class="wallet-summary-actions"><div class="wallet-summary-balance"><span class="wallet-mark" aria-hidden="true">₵</span><strong>${money(walletBalanceMinor)}</strong></div><button class="primary" type="button" data-open-wallet>Open wallet</button></div>
     </section>`:''}
    </div>
   </div>`;
