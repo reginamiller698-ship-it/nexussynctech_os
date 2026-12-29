@@ -147,6 +147,89 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .checkout-pay-form .checkout-pay-button{width:100%;min-height:48px;border-radius:99px}
 .checkout-security{display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:var(--mute);font-size:11px;line-height:1.55}
 .checkout-security span{color:#9fe0b4}
+.services-page{display:grid;gap:18px}
+.services-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.services-heading h1{font-size:clamp(26px,4vw,38px);font-weight:700}
+.services-heading p{max-width:620px;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.55}
+.services-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.services-summary-card{display:grid;gap:5px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#080809}
+.services-summary-card small{color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.services-summary-card b{font-size:20px}
+.service-add-panel{padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(155deg,#171719,#111113)}
+.service-add-panel h2{font-size:16px;margin-bottom:5px}
+.service-add-panel p{color:var(--mute);font-size:12px}
+.service-add-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.service-add-form label{min-width:0}
+.service-add-form input,.service-add-form select{width:100%;min-height:44px;border-radius:12px}
+.service-add-form .service-add-submit{align-self:end;justify-self:start;min-height:44px;border-radius:12px}
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.service-card{position:relative;display:grid;gap:15px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(155deg,#19191c,#0d0d0f);box-shadow:inset 0 1px #ffffff0c,0 14px 30px #0005}
+.service-card:hover{transform:none}
+.service-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.service-card-title{display:flex;align-items:flex-start;gap:11px;min-width:0}
+.service-card-icon{display:grid;width:43px;height:43px;flex:none;place-items:center;border:1px solid #ffffff20;border-radius:14px;background:#080809;font-size:16px}
+.service-card-title div{min-width:0}
+.service-card-title h2{margin:0;font-size:16px;overflow-wrap:anywhere}
+.service-card-title small{display:block;margin-top:5px;color:var(--mute);font-size:11px}
+.service-card-status{flex:none}
+.service-card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.service-card-meta div{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #ffffff12;border-radius:14px;background:#080809}
+.service-card-meta small{color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.service-card-meta b{font-size:12px;overflow-wrap:anywhere}
+.service-health-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.service-health-item{display:grid;gap:4px;padding:9px;border:1px solid #ffffff12;border-radius:12px;background:#080809}
+.service-health-item small{color:var(--mute);font-size:9px}
+.service-health-item b{font-size:11px}
+.service-card-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:13px;border-top:1px solid #ffffff12}
+.service-card-actions button{min-height:38px;padding:8px 13px;border-radius:11px;font-size:11px}
+.service-card-actions button:hover{transform:none}
+.service-card-actions .service-primary-action{background:var(--text);color:var(--black);border-color:var(--text)}
+.service-card-actions .service-danger-action{border-color:#f08b8b55;background:#f08b8b0d;color:#ffb1b1}
+.service-empty{display:grid;justify-items:center;gap:8px;padding:44px 20px;border:1px dashed #ffffff25;border-radius:22px;text-align:center}
+.service-empty b{font-size:16px}.service-empty p{max-width:420px;color:var(--mute);font-size:12px}
+ .websites-page{display:grid;gap:18px}
+ .websites-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+ .websites-heading h1{font-size:clamp(26px,4vw,38px);font-weight:700}
+ .websites-heading p{max-width:620px;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.55}
+ .website-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .website-summary-card{display:grid;gap:5px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#080809}
+ .website-summary-card small{color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+ .website-summary-card b{font-size:20px}
+ .website-add-panel{padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(155deg,#171719,#111113)}
+ .website-add-panel h2{font-size:16px;margin-bottom:5px}
+ .website-add-panel p{color:var(--mute);font-size:12px}
+ .website-add-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+ .website-add-form label{min-width:0}
+ .website-add-form input,.website-add-form select{width:100%;min-height:44px;border-radius:12px}
+ .website-add-form .website-add-submit{align-self:end;justify-self:start;min-height:44px;border-radius:12px}
+ .website-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .website-card{display:grid;gap:15px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(155deg,#19191c,#0d0d0f);box-shadow:inset 0 1px #ffffff0c,0 14px 30px #0005}
+ .website-card:hover{transform:none}
+ .website-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+ .website-card-title{display:flex;align-items:flex-start;gap:11px;min-width:0}
+ .website-card-title div{min-width:0}
+ .website-card-title h2{margin:0;font-size:16px;overflow-wrap:anywhere}
+ .website-card-title small{display:block;margin-top:5px;color:var(--mute);font-size:11px;overflow-wrap:anywhere}
+ .website-card-icon{display:grid;width:43px;height:43px;flex:none;place-items:center;border:1px solid #ffffff20;border-radius:14px;background:#080809}
+ .website-card-icon svg{width:20px;height:20px}
+ .website-card-status{flex:none}
+ .website-url{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 12px;border:1px solid #ffffff12;border-radius:13px;background:#080809}
+ .website-url span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d4d4d9;font-size:11px}
+ .website-card-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ .website-card-meta div{display:grid;gap:5px;padding:12px;border:1px solid #ffffff12;border-radius:14px;background:#080809}
+ .website-card-meta small{color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+ .website-card-meta b{font-size:12px}
+ .website-card-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:13px;border-top:1px solid #ffffff12}
+ .website-card-actions button{min-height:38px;padding:8px 13px;border-radius:11px;font-size:11px}
+ .website-card-actions button:hover{transform:none}
+ .website-card-actions .website-primary-action{background:var(--text);color:var(--black);border-color:var(--text)}
+ .website-card-actions .website-danger-action{border-color:#f08b8b55;background:#f08b8b0d;color:#ffb1b1}
+ .website-empty{display:grid;justify-items:center;gap:8px;padding:44px 20px;border:1px dashed #ffffff25;border-radius:22px;text-align:center}
+ .website-empty b{font-size:16px}.website-empty p{max-width:420px;color:var(--mute);font-size:12px}
+ @media(max-width:900px){.website-grid{grid-template-columns:minmax(0,1fr)}.website-add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.website-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(max-width:520px){.websites-heading{align-items:flex-start;flex-direction:column}.website-summary,.website-add-form{grid-template-columns:minmax(0,1fr)}.website-card-meta{grid-template-columns:minmax(0,1fr)}.website-card-actions{justify-content:stretch}.website-card-actions button{flex:1 1 130px}}
+@media(max-width:900px){.service-grid{grid-template-columns:minmax(0,1fr)}.service-add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.services-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.services-heading{align-items:flex-start;flex-direction:column}.services-summary{grid-template-columns:minmax(0,1fr)}.service-add-form{grid-template-columns:minmax(0,1fr)}.service-card-meta,.service-health-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card-actions{justify-content:stretch}.service-card-actions button{flex:1 1 130px}}
 @media(max-width:900px){.checkout-grid{grid-template-columns:minmax(0,1fr)}.checkout-panel{padding:18px}}
 @media(max-width:520px){.checkout-hero{grid-template-columns:minmax(0,1fr);padding:20px}.checkout-hero-mark{display:none}.checkout-period{grid-template-columns:minmax(0,1fr)}}
 .wallet-dialog-grid .profile-auto-form{min-width:0}
@@ -760,26 +843,107 @@ const views={
   <div class="stack">${box('Quick access','Jump to a section',['Websites','Services','Payments'].concat(role==='admin'?['Clients']:[]).map(p=>`<button class="quick" data-go="${p}"><span class="badge">${ic(p)}</span>${p}</button>`).join(''))}${box('Website status','Latest check',siteRows())}${box('Recent activity','This session',log.slice(-4).reverse().map(t=>`<div class="row">${esc(t)}</div>`).join(''))}</div></div>`},
  Clients:()=>box('Clients','Businesses you manage',clients.map((c,i)=>row(esc(c.name),esc(c.email),tag('Active')+(role==='admin'?` <button class="tag bad" data-client-remove="${i}">Remove</button>`:''),'Clients')).join('')+
   `<form id="add"><input name="name" required placeholder="Business name" aria-label="Business name"><input name="email" type="email" required placeholder="Login email" aria-label="Login email"><button class="primary">Add client</button></form>`),
- Websites:()=>box('Websites','Availability of each client website',
-  (role==='admin'?`<form id="addWebsite" novalidate>
-   <select name="client_id" required aria-label="Client"><option value="">Select client</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
-   <input name="name" required maxlength="120" placeholder="Website name" aria-label="Website name">
-   <input name="url" type="url" required pattern="https://.+" placeholder="https://example.com" aria-label="HTTPS website address">
-   <button class="primary">Add website</button>
-  </form>`:'')+siteRows()),
- Services:()=>box('Services','Hosting and domain services assigned to clients',
-  (role==='admin'?`<form id="addService" novalidate>
-   <select name="client_id" id="serviceClient" required aria-label="Client"><option value="">Select client</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
-   <select name="website_id" id="serviceWebsite" aria-label="Optional website"><option value="">No website</option>${sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>
-   <input name="name" required maxlength="120" placeholder="Service name" aria-label="Service name">
-   <input name="amount" type="number" min="0.01" step="0.01" required placeholder="Price in GHS" aria-label="Price in Ghana cedis">
-   <select name="billing_interval" required aria-label="Billing interval"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select>
-   <select name="service_type" required aria-label="Service type"><option value="standard">Standard service</option><option value="backend_hosting">Backend hosting</option></select>
-   <label>Renewal date<input name="next_due_on" type="date" required aria-label="Renewal date"></label>
-   <button class="primary">Add service</button>
-  </form>`:'')+
-  services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${s.serviceType==='backend_hosting'?`Backend ${statusLabel(s.backendStatus)} · `:''}${money(s.price)} per ${s.per}. Renewal date: ${s.due}${s.expiresRaw?` · Expires ${s.expires}`:''}`,
-   tag(s.status)+(s.serviceType==='backend_hosting'?` <button data-service-detail="${i}">View live status</button>`:'')+(role==='admin'&&s.status!=='Expired'?` <button data-issue-invoice="${i}">Issue invoice</button>`:'')+(role==='admin'?` <button data-set-expiry="${i}">Set expiry</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
+ Websites(){
+  const onlineCount=sites.filter(s=>s.status==='Online').length;
+  const offlineCount=sites.filter(s=>s.status==='Offline').length;
+  const cards=sites.map((s,i)=>{
+   const statusClass=s.status==='Online'?'ok':s.status==='Offline'?'bad':'';
+   const actions=[
+    `<button class="website-primary-action" data-site-check="${i}">${role==='admin'?'Check now':'Check status'}</button>`,
+    role==='admin'?`<button data-site-status="${i}" data-status="online">Set online</button>`:'',
+    role==='admin'?`<button data-site-status="${i}" data-status="offline">Set offline</button>`:'',
+    role==='admin'?`<button class="website-danger-action" data-site-remove="${i}">Remove</button>`:''
+   ].filter(Boolean).join('');
+   return `<article class="website-card">
+    <div class="website-card-head">
+     <div class="website-card-title"><span class="website-card-icon" aria-hidden="true">${ic('Websites')}</span><div><h2>${esc(s.name)}</h2><small>${role==='admin'?'Managed website':'Your website'}</small></div></div>
+     <span class="tag ${statusClass} website-card-status">${esc(s.status)}</span>
+    </div>
+    <div class="website-url"><span>${esc(s.url)}</span></div>
+    <div class="website-card-meta">
+     <div><small>Last checked</small><b>${esc(s.checked)}</b></div>
+     <div><small>Availability</small><b>${esc(s.status)}</b></div>
+    </div>
+    <div class="website-card-actions">${actions}</div>
+   </article>`;
+  }).join('');
+  return `<div class="websites-page">
+   <section class="websites-heading">
+    <div><small>MONITORING</small><h1>Websites</h1><p>${role==='admin'?'Add, monitor and manage client website availability.':'View the latest availability status for your websites.'}</p></div>
+   </section>
+   <div class="website-summary">
+    <div class="website-summary-card"><small>Total websites</small><b>${sites.length}</b></div>
+    <div class="website-summary-card"><small>Online</small><b>${onlineCount}</b></div>
+    <div class="website-summary-card"><small>Offline</small><b>${offlineCount}</b></div>
+   </div>
+   ${role==='admin'?`<section class="website-add-panel">
+    <h2>Add a website</h2><p>Add a client website using a public HTTPS address.</p>
+    <form id="addWebsite" class="website-add-form" novalidate>
+     <label>Client<select name="client_id" required><option value="">Select client</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+     <label>Website name<input name="name" required maxlength="120" placeholder="e.g. Company website"></label>
+     <label>HTTPS address<input name="url" type="url" required pattern="https://.+" placeholder="https://example.com"></label>
+     <button class="primary website-add-submit">Add website</button>
+    </form>
+   </section>`:''}
+   ${cards?`<div class="website-grid">${cards}</div>`:`<div class="website-empty"><b>No websites yet</b><p>${role==='admin'?'Add a website above to begin monitoring availability.':'Your administrator will add your websites here.'}</p></div>`}
+  </div>`;
+ },
+ Services(){
+  const activeCount=services.filter(s=>s.active).length;
+  const dueCount=services.filter(s=>s.status==='Due').length;
+  const backendCount=services.filter(s=>s.serviceType==='backend_hosting').length;
+  const cards=services.map((s,i)=>{
+   const backend=s.serviceType==='backend_hosting';
+   const statusText=s.status==='Paid'?'Active':s.status;
+   const actions=[
+    backend?`<button class="service-primary-action" data-service-detail="${i}">View live status</button>`:'',
+    role==='admin'&&s.status!=='Expired'?`<button data-issue-invoice="${i}">Issue invoice</button>`:'',
+    role==='admin'?`<button data-set-expiry="${i}">Set expiry</button>`:'',
+    role==='admin'?`<button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'',
+    role==='admin'?`<button class="service-danger-action" data-service-remove="${i}">Remove</button>`:''
+   ].filter(Boolean).join('');
+   return `<article class="service-card">
+    <div class="service-card-head">
+     <div class="service-card-title"><span class="service-card-icon" aria-hidden="true">${backend?'API':'SV'}</span><div><h2>${esc(s.name)}</h2><small>${role==='admin'?esc(s.clientName):backend?'Backend hosting service':'Hosted service'}</small></div></div>
+     <span class="tag ${s.status==='Due'?'ok':''} service-card-status">${esc(statusText)}</span>
+    </div>
+    <div class="service-card-meta">
+     <div><small>Billing</small><b>${money(s.price)} / ${esc(s.per)}</b></div>
+     <div><small>Renewal date</small><b>${esc(s.due)}</b></div>
+     <div><small>Service type</small><b>${backend?'Backend hosting':'Standard service'}</b></div>
+     <div><small>${s.expiresRaw?'Expires':'Next billing'}</small><b>${esc(s.expiresRaw?s.expires:s.due)}</b></div>
+    </div>
+    ${backend?`<div class="service-health-strip">
+     ${[['Backend',s.backendStatus],['API',s.apiStatus],['Paystack',s.paystackStatus],['SMS',s.smsStatus]].map(([label,value])=>`<div class="service-health-item"><small>${label}</small><b class="${statusClass(value)}">${esc(statusLabel(value))}</b></div>`).join('')}
+    </div>`:''}
+    ${actions?`<div class="service-card-actions">${actions}</div>`:''}
+   </article>`;
+  }).join('');
+  return `<div class="services-page">
+   <section class="services-heading">
+    <div><small>HOSTING &amp; BILLING</small><h1>Services</h1><p>${role==='admin'?'Create, bill and monitor client services from one workspace.':'View your active services, renewal dates and live backend health.'}</p></div>
+   </section>
+   <div class="services-summary">
+    <div class="services-summary-card"><small>Total services</small><b>${services.length}</b></div>
+    <div class="services-summary-card"><small>Active</small><b>${activeCount}</b></div>
+    <div class="services-summary-card"><small>Due / Backend</small><b>${role==='admin'?dueCount:backendCount}</b></div>
+   </div>
+   ${role==='admin'?`<section class="service-add-panel">
+    <h2>Add a service</h2><p>Create a standard or backend-hosting service for a client.</p>
+    <form id="addService" class="service-add-form" novalidate>
+     <label>Client<select name="client_id" id="serviceClient" required><option value="">Select client</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+     <label>Website<select name="website_id" id="serviceWebsite"><option value="">No website</option>${sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
+     <label>Service name<input name="name" required maxlength="120" placeholder="e.g. Backend hosting" aria-label="Service name"></label>
+     <label>Price (GHS)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00" aria-label="Price in Ghana cedis"></label>
+     <label>Billing interval<select name="billing_interval" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="one-time">One-time</option></select></label>
+     <label>Service type<select name="service_type" required><option value="standard">Standard service</option><option value="backend_hosting">Backend hosting</option></select></label>
+     <label>Renewal date<input name="next_due_on" type="date" required></label>
+     <button class="primary service-add-submit">Add service</button>
+    </form>
+   </section>`:''}
+   ${cards?`<div class="service-grid">${cards}</div>`:`<div class="service-empty"><b>No services yet</b><p>${role==='admin'?'Add a service above to start managing billing and hosting.':'Your administrator will assign services to this account.'}</p></div>`}
+  </div>`;
+ },
  Payments:()=>{
   const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(role==='admin'&&p.state==='Failed'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:'')+(role==='admin'&&p.state==='Pending'?` <button class="tag bad" data-payment-wrong="${i}">Mark wrong transaction</button> <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
   const topupRows=role==='admin'?walletTopups.map(topup=>{
