@@ -901,11 +901,12 @@ document.addEventListener('click',async e=>{
   if(!invoice?.id||!supabase)return;
   if(!await confirmAction(`Remove ${invoice.reference}? Paid invoices cannot be removed.`,'Remove invoice','Remove invoice'))return;
   withButtonLoading(b,'Removing…',async()=>{
-   const {data,error}=await supabase.from('invoices').select('status').eq('id',invoice.id).maybeSingle();
-   if(error)throw new Error(`Could not verify invoice: ${error.message}`);
-   if(data?.status==='paid')throw new Error('Paid invoices are preserved and cannot be removed.');
-   const {error:deleteError}=await supabase.from('invoices').delete().eq('id',invoice.id).eq('status','open');
-   if(deleteError)throw new Error(`Could not remove invoice: ${deleteError.message}`);
+   const {error:deleteError}=await supabase.rpc('delete_invoice_as_admin',{p_invoice_id:invoice.id});
+   if(deleteError){
+    if(deleteError.message.includes('paid invoices'))throw new Error('Paid invoices are preserved and cannot be removed.');
+    if(deleteError.message.includes('unresolved payment attempts'))throw new Error('This invoice has an unresolved payment attempt. Verify or wait for it before removing.');
+    throw new Error(`Could not remove invoice: ${deleteError.message}`);
+   }
    toast('Invoice removed');
    await loadRealData();
    render();

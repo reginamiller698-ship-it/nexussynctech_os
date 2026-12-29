@@ -141,6 +141,10 @@ export type Database = {
         Args: { p_service_id: string };
         Returns: undefined;
       };
+      delete_invoice_as_admin: {
+        Args: { p_invoice_id: string };
+        Returns: undefined;
+      };
       delete_client_as_admin: {
         Args: { p_client_id: string };
         Returns: undefined;

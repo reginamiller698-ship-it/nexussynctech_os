@@ -480,12 +480,12 @@ function App() {
       'Remove invoice',
     ))) return;
     await runAction(async () => {
-      const { error: deleteError } = await supabaseClient
-        .from('invoices')
-        .delete()
-        .eq('id', invoice.id)
-        .eq('status', 'open');
-      if (deleteError) throw new Error(`Could not remove invoice: ${deleteError.message}`);
+      const { error: deleteError } = await supabaseClient.rpc('delete_invoice_as_admin', { p_invoice_id: invoice.id });
+      if (deleteError) {
+        if (deleteError.message.includes('paid invoices')) throw new Error('Paid invoices are preserved and cannot be removed.');
+        if (deleteError.message.includes('unresolved payment attempts')) throw new Error('This invoice has an unresolved payment attempt. Verify or wait for it before removing.');
+        throw new Error(`Could not remove invoice: ${deleteError.message}`);
+      }
     }, 'Invoice removed.');
   }
 
