@@ -178,7 +178,7 @@ export type Database = {
         Returns: undefined;
       };
       settle_invoice_from_wallet: {
-        Args: { p_invoice_id: string; p_reference: string };
+        Args: { p_invoice_id: string; p_reference: string; p_months?: number; p_require_auto_pay?: boolean };
         Returns: string;
       };
     };

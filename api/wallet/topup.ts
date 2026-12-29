@@ -27,7 +27,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
     env('PAYSTACK_SECRET_KEY');
     const reference = `NST-TOPUP-${randomUUID()}`;
-    const callbackUrl = `${publicAppUrl()}/?payment=wallet-topup&reference=${encodeURIComponent(reference)}#Profile`;
+    const callbackUrl = `${publicAppUrl()}/?payment=wallet-topup&reference=${encodeURIComponent(reference)}`;
     const admin = serviceClient();
     const { data: client, error: clientError } = await admin
       .from('clients')

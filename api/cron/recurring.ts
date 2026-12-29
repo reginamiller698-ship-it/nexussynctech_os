@@ -81,6 +81,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       const { data: result, error: settleError } = await admin.rpc('settle_invoice_from_wallet', {
         p_invoice_id: invoice.id,
         p_reference: `NST-WALLET-${randomUUID()}`,
+        p_months: 1,
+        p_require_auto_pay: true,
       });
       if (settleError) {
         console.error('Could not settle invoice from wallet:', settleError);
