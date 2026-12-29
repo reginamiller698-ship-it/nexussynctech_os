@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from '../../server/vercel';
+import type { ApiRequest, ApiResponse } from '../../server/vercel.js';
 import { checkWebsite, UnsafeWebsiteUrlError } from '../../server/site-check.mjs';
 import { HttpError, authenticate, bodyObject, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 

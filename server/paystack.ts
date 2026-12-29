@@ -1,4 +1,4 @@
-import { HttpError, env, serviceClient } from './supabase';
+import { HttpError, env, serviceClient } from './supabase.js';
 
 type PaystackTransaction = {
   status?: string;

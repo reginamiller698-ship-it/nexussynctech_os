@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from '../../server/vercel';
+import type { ApiRequest, ApiResponse } from '../../server/vercel.js';
 import { verifyPaystackSignature } from '../../server/paystack-signature.mjs';
 import { HttpError, env, handleError, serviceClient, requireMethod } from '../../server/supabase.mjs';
 import { markPaymentFailed, verifyTransaction } from '../../server/paystack.mjs';

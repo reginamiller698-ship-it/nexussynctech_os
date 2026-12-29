@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ApiRequest, ApiResponse } from '../../server/vercel';
+import type { ApiRequest, ApiResponse } from '../../server/vercel.js';
 import { HttpError, env, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {

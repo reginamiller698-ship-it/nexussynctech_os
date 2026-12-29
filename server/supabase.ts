@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
-import type { Database } from '../src/lib/database.types';
-import type { ApiRequest, ApiResponse } from './vercel';
+import type { Database } from '../src/lib/database.types.js';
+import type { ApiRequest, ApiResponse } from './vercel.js';
 
 export class HttpError extends Error {
   constructor(

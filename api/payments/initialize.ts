@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ApiRequest, ApiResponse } from '../../server/vercel';
+import type { ApiRequest, ApiResponse } from '../../server/vercel.js';
 import {
   HttpError,
   authenticate,
