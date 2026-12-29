@@ -140,17 +140,12 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .checkout-total{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:4px;padding:18px;border:1px solid #ffffff20;border-radius:18px;background:radial-gradient(ellipse at 90% 0,#ffffff16,transparent 55%),#080809}
 .checkout-total small{color:var(--mute);font-size:11px}
 .checkout-total strong{font-size:24px;letter-spacing:-.03em}
-.checkout-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0}
-.checkout-method{display:grid!important;justify-items:start;gap:5px;min-height:76px;border-radius:16px!important;padding:13px!important;text-align:left}
-.checkout-method small{color:var(--mute);font-size:10px}
-.checkout-method[aria-pressed=true]{background:var(--text);color:var(--black);border-color:var(--text)}
-.checkout-method[aria-pressed=true] small{color:#333338}
 .checkout-pay-form{display:grid;margin:16px 0 0}
 .checkout-pay-form .checkout-pay-button{width:100%;min-height:48px;border-radius:99px}
 .checkout-security{display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:var(--mute);font-size:11px;line-height:1.55}
 .checkout-security span{color:#9fe0b4}
 @media(max-width:900px){.checkout-grid{grid-template-columns:minmax(0,1fr)}.checkout-panel{padding:18px}}
-@media(max-width:520px){.checkout-hero{grid-template-columns:minmax(0,1fr);padding:20px}.checkout-hero-mark{display:none}.checkout-period{grid-template-columns:minmax(0,1fr)}.checkout-methods{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.checkout-hero{grid-template-columns:minmax(0,1fr);padding:20px}.checkout-hero-mark{display:none}.checkout-period{grid-template-columns:minmax(0,1fr)}}
 .wallet-dialog-grid .profile-auto-form{min-width:0}
 .wallet-dialog-grid .profile-auto-form label{min-width:0}
 .wallet-dialog-grid .profile-auto-form label span{min-width:0;overflow-wrap:anywhere}
@@ -607,7 +602,6 @@ const views={
   const monthly=service?.per==='month';
   const total=invoice.amountMinor*checkoutMonths;
   const walletCredit=monthly&&checkoutMonths>1?(checkoutMonths-1)*invoice.amountMinor:0;
-  const methodDetails={ 'MTN MoMo':'Mobile money','Telecel Cash':'Mobile money','AT Money':'Mobile money','Card':'Card or mobile money'};
   return `<div class="checkout-page">
    <section class="checkout-hero">
     <div><small>SECURE CHECKOUT</small><h1>Complete your payment</h1><p>${esc(invoice.name)} · Due ${esc(invoice.due)}</p></div>
@@ -621,9 +615,7 @@ const views={
       <select name="checkoutMonths" id="checkoutMonths">${Array.from({length:12},(_,i)=>i+1).map(month=>`<option value="${month}" ${month===checkoutMonths?'selected':''}>${month} month${month===1?'':'s'} · ${money(invoice.amountMinor*month)}</option>`).join('')}</select>
      </label>
      ${walletCredit?`<div class="checkout-credit"><span>Remaining prepaid credit</span><b>${money(walletCredit)}</b></div>`:''}`:''}
-     <h2 style="margin-top:18px">Payment method</h2>
-     <div class="checkout-methods" role="group" aria-label="Payment method">${Object.entries(methodDetails).map(([m,detail])=>`<button class="checkout-method" data-method="${m}" aria-pressed="${m===method}"><b>${m}</b><small>${detail}</small></button>`).join('')}</div>
-     ${method==='Card'?'<div class="checkout-security"><span aria-hidden="true">✓</span><span>You will enter card or mobile-money details on Paystack’s secure checkout page.</span></div>':'<form id="mobilePayForm" class="checkout-pay-form" novalidate><input name="phone" inputmode="numeric" placeholder="Mobile money number, 10 digits" aria-label="Mobile money number"></form>'}
+     <div class="checkout-security"><span aria-hidden="true">✓</span><span>Choose your preferred payment method on Paystack’s secure checkout page.</span></div>
     </section>
     <section class="checkout-panel">
      <h2>Order summary</h2>
@@ -635,7 +627,6 @@ const views={
      </div>
      <div class="checkout-total"><div><small>TOTAL CHARGED</small><br><b>Ghana cedis</b></div><strong>${money(total)}</strong></div>
      <form id="payForm" class="checkout-pay-form" novalidate>
-      ${method==='Card'?'<small>Payment is securely processed by Paystack.</small>':''}
       <button class="primary checkout-pay-button">Pay ${money(total)}</button>
      </form>
      <div class="checkout-security"><span aria-hidden="true">♢</span><span>Your payment is encrypted and processed securely. We do not store card details.</span></div>
