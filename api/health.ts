@@ -18,7 +18,7 @@ export default async function handler(req: HealthRequest, res: HealthResponse): 
   let migrations = {
     profiles: false,
     clients: false,
-    paymentAuthorizations: false,
+    walletLedger: false,
   };
   let migrationError: string | null = null;
   let keyRole = 'unknown';
@@ -46,17 +46,19 @@ export default async function handler(req: HealthRequest, res: HealthResponse): 
     const admin = createClient(supabaseUrl, serviceRole, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const [profiles, clients, authorizations] = await Promise.all([
+    const [profiles, clients, walletAccounts, walletTopups, walletTransactions] = await Promise.all([
       admin.from('profiles').select('id').limit(1),
       admin.from('clients').select('id').limit(1),
-      admin.from('payment_authorizations').select('id').limit(1),
+      admin.from('wallet_accounts').select('client_id').limit(1),
+      admin.from('wallet_topups').select('id').limit(1),
+      admin.from('wallet_transactions').select('id').limit(1),
     ]);
     migrations = {
       profiles: !profiles.error,
       clients: !clients.error,
-      paymentAuthorizations: !authorizations.error,
+      walletLedger: !walletAccounts.error && !walletTopups.error && !walletTransactions.error,
     };
-    const firstError = profiles.error || clients.error || authorizations.error;
+    const firstError = profiles.error || clients.error || walletAccounts.error || walletTopups.error || walletTransactions.error;
     if (firstError) migrationError = firstError.code || firstError.message;
   }
 

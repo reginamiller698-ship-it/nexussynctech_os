@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import type { ApiRequest, ApiResponse } from '../../server/vercel';
-import { chargeAuthorization, markPaymentFailed } from '../../server/paystack.mjs';
 import { HttpError, env, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
@@ -20,40 +19,43 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       .lte('next_due_on', today);
     if (serviceError) throw new HttpError(503, 'Could not load due services.');
 
-    let charged = 0;
+    let paid = 0;
+    let insufficient = 0;
     let failed = 0;
     for (const service of dueServices ?? []) {
       if (service.expires_on && service.expires_on <= today) {
-        await admin
+        const { error } = await admin
           .from('services')
           .update({ active: false })
           .eq('id', service.id);
+        if (error) failed += 1;
         continue;
       }
-      const { data: client } = await admin
+
+      const { data: client, error: clientError } = await admin
         .from('clients')
-        .select('auth_user_id, email, auto_charge_enabled')
+        .select('wallet_auto_pay_enabled')
         .eq('id', service.client_id)
         .maybeSingle();
-      if (!client?.auto_charge_enabled) continue;
+      if (clientError) {
+        console.error('Could not load wallet auto-pay preference:', clientError);
+        failed += 1;
+        continue;
+      }
+      if (!client?.wallet_auto_pay_enabled) continue;
 
-      const { data: authorization } = await admin
-        .from('payment_authorizations')
-        .select('authorization_code')
-        .eq('client_id', service.client_id)
-        .eq('active', true)
-        .eq('reusable', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (!authorization) continue;
-
-      let { data: invoice } = await admin
+      let { data: invoice, error: invoiceError } = await admin
         .from('invoices')
         .select('id, status')
         .eq('service_id', service.id)
         .eq('status', 'open')
         .maybeSingle();
+      if (invoiceError) {
+        console.error('Could not load the due invoice:', invoiceError);
+        failed += 1;
+        continue;
+      }
+
       if (!invoice) {
         const inserted = await admin
           .from('invoices')
@@ -68,6 +70,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
           .select('id, status')
           .maybeSingle();
         if (inserted.error) {
+          console.error('Could not create the due invoice:', inserted.error);
           failed += 1;
           continue;
         }
@@ -75,73 +78,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       }
       if (!invoice) continue;
 
-      const reference = `NST-AUTO-${randomUUID()}`;
-      const created = await admin
-        .from('payments')
-        .insert({
-          client_id: service.client_id,
-          invoice_id: invoice.id,
-          reference,
-          amount_minor: service.amount_minor,
-          currency: service.currency,
-          status: 'pending',
-        })
-        .select('id')
-        .maybeSingle();
-      if (created.error) continue;
-
-      try {
-        const transaction = await chargeAuthorization({
-          email: client.email,
-          authorizationCode: authorization.authorization_code,
-          reference,
-          amount: service.amount_minor,
-          currency: service.currency,
-          invoiceId: invoice.id,
-        });
-        if (
-          transaction.status === 'success' &&
-          transaction.reference === reference &&
-          transaction.amount === service.amount_minor &&
-          transaction.currency === service.currency
-        ) {
-          const confirmed = await admin.rpc('confirm_paystack_payment', {
-            p_reference: reference,
-            p_amount_minor: transaction.amount,
-            p_currency: transaction.currency,
-          });
-          if (!confirmed.error) {
-            charged += 1;
-            const { data: billingResult } = await admin
-              .from('services')
-              .select('billing_interval')
-              .eq('id', service.id)
-              .maybeSingle();
-            const billing_interval = billingResult?.billing_interval;
-            if (billing_interval) {
-              const due = new Date(`${service.next_due_on}T00:00:00`);
-              if (billing_interval === 'monthly') due.setMonth(due.getMonth() + 1);
-              if (billing_interval === 'yearly') due.setFullYear(due.getFullYear() + 1);
-              if (billing_interval !== 'one-time') {
-                await admin
-                  .from('services')
-                  .update({ next_due_on: due.toISOString().slice(0, 10) })
-                  .eq('id', service.id);
-              }
-            }
-          } else {
-            failed += 1;
-          }
-        } else {
-          await markPaymentFailed(reference);
-          failed += 1;
-        }
-      } catch {
-        await markPaymentFailed(reference);
+      const { data: result, error: settleError } = await admin.rpc('settle_invoice_from_wallet', {
+        p_invoice_id: invoice.id,
+        p_reference: `NST-WALLET-${randomUUID()}`,
+      });
+      if (settleError) {
+        console.error('Could not settle invoice from wallet:', settleError);
         failed += 1;
+        continue;
       }
+      if (result === 'paid') paid += 1;
+      else if (result === 'insufficient') insufficient += 1;
+      else if (!['disabled', 'payment_pending', 'already_paid', 'not_open'].includes(result)) failed += 1;
     }
-    res.status(200).json({ charged, failed });
+
+    res.status(200).json({ paid, insufficient, failed });
   } catch (error) {
     handleError(res, error);
   }

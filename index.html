@@ -100,6 +100,57 @@ svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .confirm-actions .confirm-danger{border-color:#ff9e9e55;background:#6c2525;color:#ffe3e3}
 .confirm-actions .confirm-danger:hover{background:#853131}
 .methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}.methods button{border-radius:16px;padding:16px}
+.profile-page{display:grid;gap:18px}
+.profile-banner{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(180px,auto);align-items:center;gap:18px;padding:24px;border:1px solid #ffffff24;border-radius:26px;background:radial-gradient(ellipse at 92% 10%,#ffffff18,transparent 42%),linear-gradient(145deg,#19191c,#0b0b0c);box-shadow:inset 0 1px #ffffff12}
+.profile-avatar{display:grid;width:64px;height:64px;place-items:center;border:1px solid #ffffff35;border-radius:20px;background:#ffffff0b;font-size:23px;font-weight:800}
+.profile-intro small,.profile-account small{color:var(--mute);font-size:11px}
+.profile-intro h1{margin-top:4px;font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.04em}
+.profile-intro p{margin-top:5px;color:var(--mute);font-size:13px;line-height:1.55}
+.profile-account{display:grid;gap:5px;max-width:260px;min-width:0;padding:12px 15px;border:1px solid var(--line);border-radius:15px;background:#0005}
+.profile-account b{overflow-wrap:anywhere;font-size:12px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.profile-grid.admin-profile-grid{grid-template-columns:minmax(0,1fr)}
+.profile-panel{min-width:0;padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(155deg,#171719,#111113)}
+.profile-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.profile-kicker{display:block;color:var(--mute);font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.profile-panel-head h2{margin-top:5px;font-size:18px}
+.profile-panel-head p{margin-top:5px;color:var(--mute);font-size:12px;line-height:1.55}
+.profile-form{display:grid;gap:13px;margin:0}
+.profile-form label{display:grid;gap:7px;color:var(--mute);font-size:12px}
+.profile-form input{width:100%;min-height:44px;background:#080809}
+.profile-form button{justify-self:start;margin-top:2px}
+.profile-email{display:grid;gap:6px;margin-top:15px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#ffffff05}
+.profile-email small{color:var(--mute);font-size:11px}
+.profile-email b{overflow-wrap:anywhere;font-size:12px}
+.wallet-balance-card{display:grid;gap:8px;padding:18px;border:1px solid #ffffff20;border-radius:18px;background:radial-gradient(ellipse at 90% 0,#ffffff16,transparent 50%),linear-gradient(140deg,#202023,#0b0b0c)}
+.wallet-balance-card small{color:var(--mute);font-size:11px}
+.wallet-balance-card strong{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
+.wallet-balance-card span{color:#c6c6cc;font-size:11px}
+.wallet-topup-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin:14px 0 0}
+.wallet-topup-form label{display:grid;gap:7px;color:var(--mute);font-size:12px}
+.wallet-topup-form input{width:100%;min-height:42px}
+.wallet-history{display:grid;gap:8px;margin-top:18px}
+.wallet-history h3{margin-bottom:2px;font-size:13px}
+.wallet-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#ffffff04}
+.wallet-history-row div{display:grid;gap:4px;min-width:0}
+.wallet-history-row b{font-size:12px}
+.wallet-history-row small{overflow-wrap:anywhere;font-size:10px}
+.wallet-credit{color:#9fe0b4}
+.wallet-debit{color:#f3f3f5}
+.profile-empty{display:grid;justify-items:start;gap:8px;padding:17px;border:1px dashed #ffffff25;border-radius:17px;background:#ffffff03}
+.profile-empty .wallet-mark{margin-bottom:2px}
+.profile-empty b{font-size:13px}
+.profile-empty p{max-width:420px;color:var(--mute);font-size:12px;line-height:1.6}
+.wallet-mark{display:grid;width:42px;height:42px;flex:none;place-items:center;border:1px solid #ffffff20;border-radius:13px;background:#080809;font-size:17px}
+.wallet-note{display:flex;align-items:flex-start;gap:10px;margin-top:13px;padding:12px 14px;border:1px solid #86d3a426;border-radius:14px;background:#86d3a40a;color:#c9e8d2;font-size:11px;line-height:1.55}
+.wallet-note span{flex:none}
+.profile-auto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+.profile-auto .profile-panel-head{margin:0}
+.profile-auto-form{display:flex;align-items:center;gap:12px;margin:0}
+.profile-auto-form label{display:flex;align-items:center;gap:10px;color:var(--text);font-size:12px}
+.profile-auto-form input[type=checkbox]{width:17px;height:17px;flex:none;padding:0;border:0;border-radius:3px;background:transparent;accent-color:#f5f5f6}
+@media(max-width:900px){.profile-banner{grid-template-columns:auto minmax(0,1fr)}.profile-account{grid-column:1/-1;max-width:none}.profile-grid{grid-template-columns:minmax(0,1fr)}.profile-auto{grid-template-columns:minmax(0,1fr)}.profile-auto-form{justify-content:space-between;flex-wrap:wrap}}
+@media(max-width:520px){.profile-banner{gap:13px;padding:18px}.profile-avatar{width:50px;height:50px;border-radius:16px}.profile-panel{padding:17px}.wallet-topup-form{grid-template-columns:minmax(0,1fr)}.profile-auto-form{align-items:flex-start;flex-direction:column}}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 body{background:radial-gradient(900px 500px at 15% 0,#34343a,transparent 70%),radial-gradient(800px 600px at 100% 40%,#222227,transparent 70%),#0b0b0c;background-attachment:fixed}
 aside,header{background:linear-gradient(160deg,#ffffff17,#ffffff07);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-color:#ffffff24;box-shadow:inset 0 1px #ffffff26,0 14px 34px #0006}
@@ -277,12 +328,14 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${i
 const log=['Portal opened'];
 const money=n=>'GH₵'+(n/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 let page='Overview',role='client',user='',cart=0,checkoutInvoiceId='',method='Card';
-let profile={name:'',phone:'',autoCharge:false};
+let profile={name:'',phone:'',walletAutoPay:false};
 let clients=[];
 let sites=[];
 let services=[];
 let payments=[];
-let cards=[];
+let walletBalanceMinor=0;
+let walletTransactions=[];
+let walletTopups=[];
 let invoices=[];
 const formatDate=value=>value?new Date(value.length===10?`${value}T00:00:00`:value).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'}):'Not set';
 async function loadRealData(){
@@ -298,17 +351,33 @@ async function loadRealData(){
  const failed=[profileResult.error,clientResult.error,websiteResult.error,serviceResult.error,invoiceResult.error,paymentResult.error].find(Boolean);
  if(failed)throw new Error(`Could not load real portal data: ${failed.message}`);
  if(!profileResult.data)throw new Error('This account does not have a portal profile.');
- profile={name:profileResult.data.full_name||'',phone:profileResult.data.phone||''};
+ profile={name:profileResult.data.full_name||'',phone:profileResult.data.phone||'',walletAutoPay:false};
  role=profileResult.data.role||'client';
  user=session.user.email||profile.name;
  clients=(clientResult.data||[]).map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone||''}));
  const currentClient=(clientResult.data||[]).find(c=>c.auth_user_id===session.user.id);
- profile.autoCharge=currentClient?.auto_charge_enabled===true;
- if(currentClient){
-  const {data:cardRows,error:cardError}=await supabase.from('payment_authorizations').select('*').eq('client_id',currentClient.id).eq('active',true).order('created_at',{ascending:false});
-  if(cardError)throw new Error(`Could not load saved cards: ${cardError.message}`);
-  cards=(cardRows||[]);
- }else cards=[];
+ profile.walletAutoPay=currentClient?.wallet_auto_pay_enabled===true;
+ if(currentClient&&role==='client'){
+  const [walletResult,walletHistoryResult,walletTopupResult]=await Promise.all([
+   supabase.from('wallet_accounts').select('balance_minor').eq('client_id',currentClient.id).maybeSingle(),
+   supabase.from('wallet_transactions').select('id,entry_type,reference,amount_minor,description,created_at').eq('client_id',currentClient.id).order('created_at',{ascending:false}).limit(10),
+   supabase.from('wallet_topups').select('id,reference,amount_minor,status,created_at').eq('client_id',currentClient.id).eq('status','pending').order('created_at',{ascending:false}).limit(5)
+  ]);
+  if(walletResult.error)throw new Error(`Could not load wallet balance: ${walletResult.error.message}`);
+  if(walletHistoryResult.error)throw new Error(`Could not load wallet history: ${walletHistoryResult.error.message}`);
+  if(walletTopupResult.error)throw new Error(`Could not load pending wallet top-ups: ${walletTopupResult.error.message}`);
+  walletBalanceMinor=walletResult.data?.balance_minor||0;
+  walletTransactions=walletHistoryResult.data||[];
+  walletTopups=walletTopupResult.data||[];
+ }else{
+  walletBalanceMinor=0;
+  walletTransactions=[];
+  if(role==='admin'){
+   const {data:topupRows,error:topupError}=await supabase.from('wallet_topups').select('id,client_id,reference,amount_minor,status,created_at').order('created_at',{ascending:false}).limit(50);
+   if(topupError)throw new Error(`Could not load wallet top-ups: ${topupError.message}`);
+   walletTopups=topupRows||[];
+  }else walletTopups=[];
+ }
  sites=(websiteResult.data||[]).map(s=>({id:s.id,name:s.name,url:s.url,status:s.status==='online'?'Online':s.status==='offline'?'Offline':'Not checked',checked:s.checked_at?new Date(s.checked_at).toLocaleString('en-GH'):'Not checked yet'}));
  const openInvoiceMap=new Map((invoiceResult.data||[]).filter(i=>i.status==='open').map(i=>[i.service_id,i]));
  invoices=(invoiceResult.data||[]).map(invoice=>{
@@ -422,11 +491,48 @@ const views={
  Invoices:()=>box('Invoices','One for each service period',
   invoicesForDisplay().map((invoice,i)=>row(invoice.reference||`INV-${i+1}`,`${invoice.name}, ${money(invoice.amountMinor)}, due ${invoice.due}`,
    tag(invoice.status)+(role==='admin'?` <button class="tag bad" data-invoice-remove="${i}">Remove</button>`:invoice.status==='Due'?` <button class="primary" data-invoice-pay="${i}">Pay now</button>`:''),'Invoices')).join('')),
- Profile:()=>box('Profile','Your contact details',
-  `<form id="prof" novalidate><input name="name" value="${esc(profile.name)}" aria-label="Contact name"><input name="phone" value="${esc(profile.phone)}" placeholder="Phone number" aria-label="Phone number"><button class="primary">Save changes</button></form>`+
-  `<section class="panel" style="margin-top:20px"><h2>Automatic payments</h2><small>Card details are tokenized and stored securely by Paystack. A GHS 1.00 verification may be charged when you add a card.</small>`+
-  (cards.length?cards.map(card=>`<div class="row"><div class="lead"><span class="badge">◫</span><div><b>${esc(card.card_type||'Card')} •••• ${esc(card.last4||'----')}</b><br><small>${esc(card.bank||'Paystack authorization')}${card.exp_month&&card.exp_year?` · Exp ${esc(card.exp_month)}/${esc(card.exp_year)}`:''}</small></div></div><button class="tag bad" data-card-remove="${esc(card.id)}">Remove</button></div>`).join(''):'<div class="row">No saved card added yet.</div>')+
-  `<form id="cardSettings" novalidate style="margin-top:16px"><label><input type="checkbox" name="autoCharge" ${profile.autoCharge?'checked':''}> Charge this card automatically for due invoices</label><div style="display:flex;gap:10px;margin-top:12px"><button type="button" class="primary" data-card-authorize>Add or replace card</button><button type="submit">Save automatic payment setting</button></div></form></section>`),
+ Profile(){
+  const displayName=profile.name||user||'Client account';
+  const initial=displayName.trim().slice(0,1).toUpperCase()||'C';
+  return `<div class="profile-page">
+   <section class="profile-banner">
+    <span class="profile-avatar" aria-hidden="true">${esc(initial)}</span>
+    <div class="profile-intro"><small>ACCOUNT SETTINGS</small><h1>Your profile</h1><p>Manage your contact details${role==='client'?', wallet balance and automatic invoice payments':''}.</p></div>
+    <div class="profile-account"><small>Signed in as</small><b>${esc(user||'Account email unavailable')}</b></div>
+   </section>
+   <div class="profile-grid ${role==='admin'?'admin-profile-grid':''}">
+    <section class="profile-panel">
+     <div class="profile-panel-head"><div><span class="profile-kicker">Personal information</span><h2>Contact details</h2><p>Keep your account contact information up to date.</p></div><span class="tag">${role==='admin'?'Administrator':'Client account'}</span></div>
+     <form id="prof" class="profile-form" novalidate>
+      <label>Full name<input name="name" value="${esc(profile.name)}" autocomplete="name" aria-label="Full name"></label>
+      <label>Phone number<input name="phone" type="tel" value="${esc(profile.phone)}" autocomplete="tel" placeholder="+233…" aria-label="Phone number"></label>
+      <button class="primary">Save profile</button>
+     </form>
+     <div class="profile-email"><small>Sign-in email</small><b>${esc(user||'Not available')}</b><small>Your sign-in email is managed by your account.</small></div>
+    </section>
+    ${role==='client'?`<section class="profile-panel">
+     <div class="profile-panel-head"><div><span class="profile-kicker">Prepaid invoice credit</span><h2>Wallet balance</h2><p>Add funds for upcoming invoices. Credits are applied only after Paystack confirms payment.</p></div><span class="wallet-mark" aria-hidden="true">₵</span></div>
+     <div class="wallet-balance-card"><small>AVAILABLE BALANCE</small><strong>${money(walletBalanceMinor)}</strong><span>Ghana cedis · Available for invoice payments</span></div>
+     <form id="walletTopupForm" class="wallet-topup-form" novalidate>
+      <label>Amount to add (GHS)<input name="amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="e.g. 100.00" required aria-label="Top-up amount in Ghana cedis"></label>
+      <button class="primary" type="submit">Add funds</button>
+     </form>
+     <div class="wallet-note"><span aria-hidden="true">✓</span><span>Payments are processed by Paystack. The portal stores your wallet ledger, not card details; funds are credited only after independent payment verification.</span></div>
+     ${walletTopups.length?`<div class="wallet-history"><h3>Top-ups awaiting confirmation</h3>${walletTopups.map(topup=>`<div class="wallet-history-row"><div><b>${money(topup.amount_minor)} top-up pending</b><small>${formatDate(topup.created_at)} · ${esc(topup.reference)}</small></div><button type="button" data-wallet-verify="${esc(topup.reference)}">Check status</button></div>`).join('')}</div>`:''}
+     <div class="wallet-history"><h3>Recent wallet activity</h3>
+      ${walletTransactions.length?walletTransactions.map(item=>`<div class="wallet-history-row"><div><b>${esc(item.description)}</b><small>${formatDate(item.created_at)} · ${esc(item.reference)}</small></div><b class="${item.amount_minor>0?'wallet-credit':'wallet-debit'}">${item.amount_minor>0?'+':'−'}${money(Math.abs(item.amount_minor))}</b></div>`).join(''):'<div class="profile-empty"><b>No wallet activity yet</b><p>Verified top-ups and automatic invoice deductions will appear here.</p></div>'}
+     </div>
+    </section>`:''}
+   </div>
+   ${role==='client'?`<section class="profile-panel profile-auto">
+    <div class="profile-panel-head"><div><span class="profile-kicker">Convenience</span><h2>Automatic wallet payments</h2><p>Let the portal pay due invoices from your available balance. If the balance is too low, the invoice remains due.</p></div></div>
+    <form id="walletSettings" class="profile-auto-form" novalidate>
+     <label><input type="checkbox" name="walletAutoPay" ${profile.walletAutoPay?'checked':''}><span>Automatically use my wallet balance for due invoices</span></label>
+     <button type="submit">Save preference</button>
+    </form>
+   </section>`:''}
+  </div>`;
+ },
  Help:()=>box('Help & support','Common questions',[['How do I pay?','Open Services or Invoices and choose Pay now.'],['Where are my receipts?','Recorded payments are listed under Payments.'],['A website is offline','Contact Nexus Sync Tech with the website address.']].map(([q,a])=>row(q,a,'','Help')).join('')),
  NotFound:()=>`<div class="hero"><div><h1>Page not found</h1><small>That address doesn’t match any page in the portal.</small></div><button class="primary" data-go="Overview">Back to Overview</button></div>`,
  Overview(){
@@ -462,7 +568,14 @@ const views={
   </form>`:'')+
   services.map((s,i)=>row(s.name,`${s.clientName||'Client'} · ${money(s.price)} per ${s.per}. Renewal date: ${s.due}${s.expiresRaw?` · Expires ${s.expires}`:''}`,
    tag(s.status)+(role==='admin'&&s.status!=='Expired'?` <button data-issue-invoice="${i}">Issue invoice</button>`:'')+(role==='admin'?` <button data-set-expiry="${i}">Set expiry</button> <button data-toggle-service="${i}">${s.active?'Deactivate':'Reactivate'}</button>`:'')+(role==='admin'?` <button class="tag bad" data-service-remove="${i}">Remove</button>`:''),'Services')).join('')),
- Payments:()=>box('Payments','Recorded payments',payments.length?payments.map((p,i)=>row(p.name,money(p.price),tag(p.state)+(role==='admin'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join(''):'<div class="row">No payments yet. Record one from Services.</div>')
+ Payments:()=>{
+  const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(role==='admin'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
+  const topupRows=role==='admin'?walletTopups.map(topup=>{
+   const client=clients.find(item=>item.id===topup.client_id);
+   return row(`Wallet top-up · ${esc(client?.name||'Client')}`,`${money(topup.amount_minor)} · ${esc(topup.reference)}`,tag(topup.status==='paid'?'Paid':topup.status==='failed'?'Failed':'Pending'),'Payments');
+  }).join(''):'';
+  return box('Payments','Invoice payments and wallet top-ups',paymentRows+topupRows||'<div class="row">No payments or top-ups have been recorded yet.</div>');
+ }
 };
 function render(){
  const pages=order.filter(p=>role==='admin'||p!=='Clients');
@@ -508,23 +621,14 @@ document.addEventListener('click',async e=>{
   });
   return
  }
- if(b.dataset.cardAuthorize!==undefined){
-  if(!supabase)return toast('Supabase is not configured.',true);
-  withButtonLoading(b,'Connecting…',async()=>{
-   const result=await apiPost('/api/payments/authorize-card',{});
-   const checkout=new URL(result.authorizationUrl);
-   if(checkout.protocol==='https:'&&checkout.hostname==='checkout.paystack.com')location.assign(checkout.toString());
-   else throw new Error('Paystack returned an invalid checkout address.');
-  });
-  return
- }
- if(b.dataset.cardRemove){
-  withButtonLoading(b,'Removing…',async()=>{
-   await apiPost('/api/payments/remove-card',{authorizationId:b.dataset.cardRemove});
-   cards=cards.filter(card=>card.id!==b.dataset.cardRemove);
-   profile.autoCharge=false;
-   toast('Saved card removed');
+ if(b.dataset.walletVerify){
+  withButtonLoading(b,'Checking…',async()=>{
+   const result=await apiPost('/api/wallet/verify-topup',{reference:b.dataset.walletVerify});
+   await loadRealData();
    render();
+   if(result.status==='paid')toast(`${money(result.amountMinor)} added to your wallet`);
+   else if(result.status==='failed')toast('This top-up was not completed.',true);
+   else toast('Paystack is still processing this top-up. Check again shortly.');
   });
   return
  }
@@ -555,12 +659,15 @@ document.addEventListener('click',async e=>{
  if(b.dataset.clientRemove){
   const client=clients[Number(b.dataset.clientRemove)];
   if(!client?.id||!supabase)return;
-  if(!await confirmAction(`Remove ${client.name} and all linked websites, services, invoices, and payments?`,'Remove client','Remove client'))return;
+  if(!await confirmAction(`Remove ${client.name} and all linked websites, services, invoices, and payments? Clients with wallet credit or wallet history cannot be deleted.`,'Remove client','Remove client'))return;
   withButtonLoading(b,'Removing…',async()=>{
    const {error}=await supabase.rpc('delete_client_as_admin',{p_client_id:client.id});
    if(error){
     if(error.message.includes('paid client history'))throw new Error('Paid client invoices and payment history are preserved; this client cannot be deleted.');
     if(error.message.includes('unresolved payment attempts'))throw new Error('This client has an unresolved payment attempt. Verify or wait for it before deleting.');
+    if(error.message.includes('remaining wallet credit'))throw new Error('This client still has wallet credit. Apply the balance to invoices before deleting the account.');
+    if(error.message.includes('unresolved wallet top-ups'))throw new Error('This client has a wallet top-up awaiting payment verification.');
+    if(error.message.includes('wallet transaction history'))throw new Error('Wallet transaction history is preserved and this client cannot be deleted.');
     throw new Error(`Could not remove client: ${error.message}`);
    }
    toast('Client removed');
@@ -825,7 +932,7 @@ document.addEventListener('submit',e=>{
  const form=e.target;
  const submitter=e.submitter||form.querySelector('button[type="submit"],button:not([type])');
  if(!submitter||submitter.dataset.loading==='true')return;
- const label=form.id==='login'?'Signing in…':form.id==='accountSetupForm'?'Setting up…':form.id==='payForm'?'Connecting to Paystack…':form.id==='add'?'Sending invite…':form.id==='prof'?'Saving…':form.id==='cardSettings'?'Saving…':form.id==='addWebsite'?'Adding website…':form.id==='addService'?'Adding service…':'Working…';
+ const label=form.id==='login'?'Signing in…':form.id==='accountSetupForm'?'Setting up…':form.id==='payForm'?'Connecting to Paystack…':form.id==='walletTopupForm'?'Preparing top-up…':form.id==='add'?'Sending invite…':form.id==='prof'||form.id==='walletSettings'?'Saving…':form.id==='addWebsite'?'Adding website…':form.id==='addService'?'Adding service…':'Working…';
  withButtonLoading(submitter,label,()=>handleFormSubmit(e));
 });
 async function handleFormSubmit(e){
@@ -872,12 +979,25 @@ async function handleFormSubmit(e){
   if(error)return toast(`Could not save profile: ${error.message}`,true);
   Object.assign(profile,{name:d.name.trim(),phone:d.phone.trim()});toast('Profile saved');
  }
- else if(f.id==='cardSettings'){
-  const enabled=new FormData(f).get('autoCharge')==='on';
+ else if(f.id==='walletSettings'){
+  const enabled=new FormData(f).get('walletAutoPay')==='on';
   try{
-   await apiPost('/api/payments/card-settings',{enabled});
-   profile.autoCharge=enabled;
-   toast(enabled?'Automatic charging enabled':'Automatic charging disabled');
+   await apiPost('/api/wallet/settings',{enabled});
+   profile.walletAutoPay=enabled;
+   toast(enabled?'Automatic wallet payments enabled':'Automatic wallet payments disabled');
+  }catch(err){toast(err.message,true)}
+ }
+ else if(f.id==='walletTopupForm'){
+  const amountText=d.amount.trim();
+  const parts=/^(\d+)(?:\.(\d{1,2}))?$/.exec(amountText);
+  if(!parts)return toast('Enter a top-up amount with no more than two decimal places.',true);
+  const amountMinor=Number(parts[1])*100+Number((parts[2]||'').padEnd(2,'0'));
+  if(!Number.isSafeInteger(amountMinor)||amountMinor<100)return toast('The minimum top-up is GH₵1.00.',true);
+  try{
+   const result=await apiPost('/api/wallet/topup',{amountMinor});
+   const checkout=new URL(result.authorizationUrl);
+   if(checkout.protocol==='https:'&&checkout.hostname==='checkout.paystack.com')location.assign(checkout.toString());
+   else throw new Error('Paystack returned an invalid checkout address.');
   }catch(err){toast(err.message,true)}
  }
  else if(f.id==='addWebsite'){
@@ -943,16 +1063,18 @@ if(supabase){
    else try{await loadRealData();signed(true);toast('Signed in')}
    catch(err){toast(err.message,true);signed(false)}
    const params=new URLSearchParams(location.search);
-   if(params.get('payment')==='card-authorization'){
+   if(params.get('payment')==='wallet-topup'){
     const reference=params.get('reference');
-    if(reference){
-     apiPost('/api/payments/verify-card',{reference}).then(result=>{
-      history.replaceState(null,'',location.pathname+'#Profile');
-      page='Profile';
-      loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
-      toast(result.card?`${result.card} added securely`:'Card authorization saved');
-     }).catch(err=>toast(err.message,true));
-    }
+    history.replaceState(null,'',location.pathname+'#Profile');
+    page='Profile';
+    if(!reference)toast('Paystack returned without a wallet top-up reference. Contact support if you were charged.',true);
+    else apiPost('/api/wallet/verify-topup',{reference}).then(async result=>{
+     await loadRealData();
+     render();
+     if(result.status==='paid')toast(`${money(result.amountMinor)} added to your wallet`);
+     else if(result.status==='failed')toast('This top-up was not completed.',true);
+     else toast('Your top-up is still processing. Use Check status in your Profile shortly.');
+    }).catch(err=>toast(`Could not verify the wallet top-up: ${err.message}`,true));
    }
    }else{
     signed(false);

@@ -2,7 +2,7 @@ import { HttpError, env, serviceClient } from './supabase.mjs';
 
 export class PaystackRejectedError extends HttpError {
   constructor() {
-    super(502, 'Paystack rejected the checkout request. The invoice is still unpaid.');
+    super(502, 'Paystack rejected the checkout request.');
   }
 }
 
@@ -52,10 +52,10 @@ export async function initializeTransaction(input) {
       amount: input.amount,
       currency: input.currency,
       callback_url: input.callbackUrl,
-      channels: input.invoiceId ? ['card', 'mobile_money'] : ['card'],
-      metadata: input.invoiceId
+      channels: input.channels ?? (input.invoiceId ? ['card', 'mobile_money'] : ['card']),
+      metadata: input.metadata ?? (input.invoiceId
         ? { invoice_id: input.invoiceId }
-        : { purpose: 'card_authorization' },
+        : { purpose: input.purpose ?? 'wallet_topup' }),
     }),
   });
   const authorizationUrl = result.data?.authorization_url;
@@ -81,21 +81,6 @@ export async function verifyTransaction(reference) {
     throw new HttpError(409, 'Paystack has not confirmed a successful payment for this reference.');
   }
   return transaction;
-}
-
-export async function chargeAuthorization(input) {
-  const result = await paystackRequest('/transaction/charge_authorization', {
-    method: 'POST',
-    body: JSON.stringify({
-      authorization_code: input.authorizationCode,
-      email: input.email,
-      amount: input.amount,
-      currency: input.currency,
-      reference: input.reference,
-      metadata: { invoice_id: input.invoiceId, automated: true },
-    }),
-  });
-  return result.data ?? {};
 }
 
 export async function markPaymentFailed(reference) {

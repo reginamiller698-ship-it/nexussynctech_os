@@ -1,12 +1,12 @@
 # Nexus Sync Tech Client Portal
 
-The portal uses a React/Vite frontend on Vercel, Supabase Auth and Postgres for real accounts and records, Vercel Node functions for privileged operations, and Paystack-hosted checkout for GHS card and mobile-money payments. It does not seed or fall back to demo customer or payment data.
+The portal uses a Vite frontend on Vercel, Supabase Auth and Postgres for real accounts and records, Vercel Node functions for privileged operations, and Paystack-hosted checkout for GHS payments. It does not seed or fall back to demo customer or payment data.
 
 ## Local setup
 
 1. Install Node.js 20 or newer and run `npm install`.
 2. Create a Supabase project. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set the server-side `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as well. Never prefix a secret or service-role key with `VITE_`.
-3. Apply `supabase/migrations/20261224000000_initial_schema.sql`, then `supabase/migrations/20261227000000_recurring_card_authorizations.sql`, `supabase/migrations/20261227000001_service_expiration.sql`, and `supabase/migrations/20261228000000_safe_admin_deletes.sql`, using the Supabase SQL Editor or Supabase CLI. For an existing project with the earlier schema already applied, apply only the new `20261228000000_safe_admin_deletes.sql` migration; do not rerun the initial schema.
+3. Apply migrations in timestamp order: `20261224000000_initial_schema.sql`, `20261227000000_recurring_card_authorizations.sql`, `20261227000001_service_expiration.sql`, `20261228000000_safe_admin_deletes.sql`, and `20261229000000_wallet_credit.sql`, using the Supabase SQL Editor or Supabase CLI. For an existing project that already has the earlier migrations, apply only the outstanding migrations; do not rerun the initial schema. The wallet migration removes stored card authorizations and replaces card auto-charge with wallet credit.
 4. In Supabase Auth, disable public sign-ups and create the initial administrator account. Promote that account once in the SQL Editor:
 
    ```sql
@@ -18,7 +18,7 @@ The portal uses a React/Vite frontend on Vercel, Supabase Auth and Postgres for 
    ```
 
 5. Add Paystack test credentials to `.env.local`: `PAYSTACK_SECRET_KEY` and (when enabled for the integration) `PAYSTACK_WEBHOOK_SECRET`. Set `APP_BASE_URL` to the Vercel app origin, or `http://localhost:3000` when testing with `vercel dev`.
-6. Generate a separate `CRON_SECRET` and add it to `.env.local` and Vercel. Vercel Cron sends this value as a bearer token to the hourly website-check endpoint.
+6. Generate a separate `CRON_SECRET` and add it to `.env.local` and Vercel. Vercel Cron sends this value as a bearer token to the scheduled website-check and wallet-payment endpoints.
 7. Run `npm run check-env` to validate configuration names and URL formats. It never prints secret values.
 8. Run `npm run dev` for the Vite UI. To exercise Vercel API functions locally, install/use the Vercel CLI and run `vercel dev` from the project root.
 9. Run `npm test`, `npm run typecheck`, and `npm run build`.
@@ -38,7 +38,8 @@ Vercel Node Functions support the Paystack API and webhook flow. Supabase Free i
 - Admins issue an invoice from a service. The invoice amount is snapshotted from that service when issued.
 - A client starts payment from an open invoice. The server loads the invoice and authenticated client from Supabase, creates a pending payment, and initializes Paystack in minor currency units. The browser is redirected to Paystack's hosted checkout.
 - The Paystack callback is verified against Paystack's API, and signed webhooks are checked against the raw request body. Database functions reconcile payments idempotently and mark invoices paid only after Paystack confirms the amount and currency.
-- A client can add a reusable Paystack card authorization from Profile. The browser never receives or stores card numbers. Automatic charging is disabled until a reusable authorization exists and the client explicitly enables it.
-- Vercel's hourly recurring cron checks due services, creates open invoices, and charges saved authorizations. The cron is authorized with `CRON_SECRET` and only charges clients who have explicitly enabled automatic payments.
+- Clients can add GHS invoice credit from Profile through Paystack checkout. A signed webhook or server-side verification credits the wallet only after Paystack confirms the exact amount, currency, top-up reference, and client. The wallet is an auditable Supabase ledger; it is not a card vault or a cash-withdrawal facility.
+- Clients may opt in to automatic wallet payments. The daily Vercel recurring job creates due invoices as needed and atomically debits sufficient wallet credit, records the payment and ledger entry, and advances the service renewal date. If the balance is insufficient, the invoice remains due. The job is authorized with `CRON_SECRET`.
+- Before accepting live top-ups, confirm with Paystack and a qualified local adviser that the invoice-credit model is permitted for the business, and reconcile wallet liabilities against settled funds.
 
 Keep the Paystack secret, webhook signing secret, and Supabase service-role key in server-side Vercel environment variables only. The webhook endpoint is public by design; it rejects unsigned requests.

@@ -27,23 +27,38 @@ export type Client = {
   name: string;
   email: string;
   phone: string | null;
-  auto_charge_enabled: boolean;
+  wallet_auto_pay_enabled: boolean;
   created_at: string;
 };
 
-export type PaymentAuthorization = {
+export type WalletAccount = {
+  client_id: string;
+  balance_minor: number;
+  currency: 'GHS';
+  updated_at: string;
+};
+
+export type WalletTopup = {
   id: string;
   client_id: string;
-  authorization_code: string;
-  reusable: boolean;
-  card_type: string | null;
-  last4: string | null;
-  exp_month: string | null;
-  exp_year: string | null;
-  bank: string | null;
-  account_name: string | null;
-  email: string | null;
-  active: boolean;
+  reference: string;
+  amount_minor: number;
+  currency: 'GHS';
+  status: 'pending' | 'paid' | 'failed';
+  paid_at: string | null;
+  created_at: string;
+};
+
+export type WalletTransaction = {
+  id: string;
+  client_id: string;
+  topup_id: string | null;
+  invoice_id: string | null;
+  entry_type: 'top_up' | 'invoice_payment';
+  reference: string;
+  amount_minor: number;
+  currency: 'GHS';
+  description: string;
   created_at: string;
 };
 
@@ -99,12 +114,14 @@ export type Database = {
   public: {
     Tables: {
       profiles: Table<Profile, Pick<Profile, 'id'> & Partial<Profile>>;
-      clients: Table<Client, Omit<Client, 'id' | 'created_at' | 'auto_charge_enabled'> & Partial<Pick<Client, 'auto_charge_enabled'>>>;
+      clients: Table<Client, Omit<Client, 'id' | 'created_at' | 'wallet_auto_pay_enabled'> & Partial<Pick<Client, 'wallet_auto_pay_enabled'>>>;
       websites: Table<Website, Omit<Website, 'id' | 'created_at' | 'status' | 'checked_at' | 'check_message'> & Partial<Pick<Website, 'status' | 'checked_at' | 'check_message'>>>;
       services: Table<Service, Omit<Service, 'id' | 'created_at' | 'currency' | 'active' | 'expires_on'> & Partial<Pick<Service, 'currency' | 'active' | 'expires_on'>>>;
       invoices: Table<Invoice, Omit<Invoice, 'id' | 'created_at' | 'status' | 'currency'> & Partial<Pick<Invoice, 'status' | 'currency'>>>;
       payments: Table<Payment, Omit<Payment, 'id' | 'created_at' | 'paid_at'> & Partial<Pick<Payment, 'status' | 'paid_at'>>>;
-      payment_authorizations: Table<PaymentAuthorization, Omit<PaymentAuthorization, 'id' | 'created_at'>>;
+      wallet_accounts: Table<WalletAccount, WalletAccount>;
+      wallet_topups: Table<WalletTopup, Omit<WalletTopup, 'id' | 'created_at' | 'paid_at' | 'status'> & Partial<Pick<WalletTopup, 'status' | 'paid_at'>>>;
+      wallet_transactions: Table<WalletTransaction, Omit<WalletTransaction, 'id' | 'created_at'>>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -131,6 +148,22 @@ export type Database = {
       mark_paystack_payment_failed: {
         Args: { p_reference: string };
         Returns: undefined;
+      };
+      create_wallet_topup: {
+        Args: { p_user_id: string; p_reference: string; p_amount_minor: number };
+        Returns: string;
+      };
+      confirm_wallet_topup: {
+        Args: { p_reference: string; p_amount_minor: number; p_currency: string };
+        Returns: boolean;
+      };
+      mark_wallet_topup_failed: {
+        Args: { p_reference: string };
+        Returns: undefined;
+      };
+      settle_invoice_from_wallet: {
+        Args: { p_invoice_id: string; p_reference: string };
+        Returns: string;
       };
     };
     Enums: Record<string, never>;

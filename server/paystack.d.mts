@@ -10,19 +10,8 @@ export type PaystackTransaction = {
   reference?: string;
   amount?: number;
   currency?: string;
-  authorization_url?: string;
-  access_code?: string;
-  authorization?: {
-    authorization_code?: string;
-    reusable?: boolean;
-    card_type?: string;
-    last4?: string;
-    exp_month?: string;
-    exp_year?: string;
-    bank?: string;
-    account_name?: string;
-  };
   customer?: { email?: string };
+  metadata?: { purpose?: string; wallet_topup_id?: string; client_id?: string };
 };
 
 export function initializeTransaction(input: {
@@ -32,15 +21,10 @@ export function initializeTransaction(input: {
   currency: 'GHS';
   callbackUrl: string;
   invoiceId: string;
+  purpose?: string;
+  channels?: Array<'card' | 'mobile_money'>;
+  metadata?: Record<string, string>;
 }): Promise<string>;
 export function lookupTransaction(reference: string): Promise<PaystackTransaction>;
 export function verifyTransaction(reference: string): Promise<PaystackTransaction>;
-export function chargeAuthorization(input: {
-  email: string;
-  authorizationCode: string;
-  reference: string;
-  amount: number;
-  currency: 'GHS';
-  invoiceId: string;
-}): Promise<PaystackTransaction>;
 export function markPaymentFailed(reference: string): Promise<void>;

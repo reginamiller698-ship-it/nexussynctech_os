@@ -53,6 +53,45 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
     if (event.event === 'charge.success') {
       const admin = serviceClient();
+      if (reference.startsWith('NST-TOPUP-')) {
+        const { data: topup, error: topupError } = await admin
+          .from('wallet_topups')
+          .select('id, client_id, amount_minor, currency, status')
+          .eq('reference', reference)
+          .maybeSingle();
+        if (topupError) throw new HttpError(503, 'Could not load the wallet top-up.');
+        if (!topup || topup.status === 'paid') {
+          res.status(200).json({ received: true });
+          return;
+        }
+
+        const transaction = await verifyTransaction(reference);
+        if (
+          transaction.reference !== reference ||
+          transaction.amount !== topup.amount_minor ||
+          transaction.currency !== topup.currency ||
+          transaction.metadata?.purpose !== 'wallet_topup' ||
+          transaction.metadata?.wallet_topup_id !== topup.id ||
+          transaction.metadata?.client_id !== topup.client_id
+        ) {
+          console.error('Verified Paystack top-up did not match its wallet record:', reference);
+          res.status(200).json({ received: true });
+          return;
+        }
+
+        const { error: creditError } = await admin.rpc('confirm_wallet_topup', {
+          p_reference: reference,
+          p_amount_minor: transaction.amount,
+          p_currency: transaction.currency,
+        });
+        if (creditError) {
+          console.error('Could not credit verified wallet top-up:', creditError);
+          throw new HttpError(503, 'The wallet top-up could not be credited yet.');
+        }
+        res.status(200).json({ received: true });
+        return;
+      }
+
       const { data: payment, error: paymentError } = await admin
         .from('payments')
         .select('amount_minor, currency, status')
@@ -83,7 +122,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         throw new HttpError(503, 'The payment record could not be updated yet.');
       }
     } else if (event.event === 'charge.failed') {
-      await markPaymentFailed(reference);
+      if (reference.startsWith('NST-TOPUP-')) {
+        const { error } = await serviceClient().rpc('mark_wallet_topup_failed', {
+          p_reference: reference,
+        });
+        if (error) throw new HttpError(503, 'Could not update the failed wallet top-up.');
+      } else {
+        await markPaymentFailed(reference);
+      }
     }
 
     res.status(200).json({ received: true });

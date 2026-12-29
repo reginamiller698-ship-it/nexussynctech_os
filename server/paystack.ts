@@ -6,19 +6,13 @@ type PaystackTransaction = {
   amount?: number;
   currency?: string;
   authorization_url?: string;
-  access_code?: string;
-  authorization?: {
-    authorization_code?: string;
-    reusable?: boolean;
-    card_type?: string;
-    last4?: string;
-    exp_month?: string;
-    exp_year?: string;
-    bank?: string;
-    account_name?: string;
-  };
   customer?: {
     email?: string;
+  };
+  metadata?: {
+    purpose?: string;
+    wallet_topup_id?: string;
+    client_id?: string;
   };
 };
 
@@ -30,7 +24,7 @@ type PaystackResponse = {
 
 export class PaystackRejectedError extends HttpError {
   constructor() {
-    super(502, 'Paystack rejected the checkout request. The invoice is still unpaid.');
+    super(502, 'Paystack rejected the checkout request.');
   }
 }
 
@@ -76,6 +70,9 @@ export async function initializeTransaction(input: {
   currency: 'GHS';
   callbackUrl: string;
   invoiceId: string;
+  purpose?: string;
+  channels?: Array<'card' | 'mobile_money'>;
+  metadata?: Record<string, string>;
 }): Promise<string> {
   const result = await paystackRequest('/transaction/initialize', {
     method: 'POST',
@@ -85,10 +82,10 @@ export async function initializeTransaction(input: {
       amount: input.amount,
       currency: input.currency,
       callback_url: input.callbackUrl,
-      channels: input.invoiceId ? ['card', 'mobile_money'] : ['card'],
-      metadata: input.invoiceId
+      channels: input.channels ?? (input.invoiceId ? ['card', 'mobile_money'] : ['card']),
+      metadata: input.metadata ?? (input.invoiceId
         ? { invoice_id: input.invoiceId }
-        : { purpose: 'card_authorization' },
+        : { purpose: input.purpose ?? 'wallet_topup' }),
     }),
   });
   const authorizationUrl = result.data?.authorization_url;
@@ -108,28 +105,6 @@ export async function verifyTransaction(reference: string): Promise<PaystackTran
     throw new HttpError(409, 'Paystack has not confirmed a successful payment for this reference.');
   }
   return transaction;
-}
-
-export async function chargeAuthorization(input: {
-  email: string;
-  authorizationCode: string;
-  reference: string;
-  amount: number;
-  currency: 'GHS';
-  invoiceId: string;
-}): Promise<PaystackTransaction> {
-  const result = await paystackRequest('/transaction/charge_authorization', {
-    method: 'POST',
-    body: JSON.stringify({
-      authorization_code: input.authorizationCode,
-      email: input.email,
-      amount: input.amount,
-      currency: input.currency,
-      reference: input.reference,
-      metadata: { invoice_id: input.invoiceId, automated: true },
-    }),
-  });
-  return result.data ?? {};
 }
 
 export async function markPaymentFailed(reference: string): Promise<void> {
