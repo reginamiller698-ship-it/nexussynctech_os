@@ -1,12 +1,31 @@
 alter table public.clients
   add column if not exists wallet_auto_pay_enabled boolean not null default false;
 
-update public.clients
-set auto_charge_enabled = false;
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'clients'
+      and column_name = 'auto_charge_enabled'
+  ) then
+    execute 'update public.clients set auto_charge_enabled = false';
+  end if;
+end;
+$$;
 
-delete from public.payment_authorizations;
 drop function if exists public.set_client_auto_charge(boolean);
-drop table public.payment_authorizations;
+
+do $$
+begin
+  if to_regclass('public.payment_authorizations') is not null then
+    execute 'delete from public.payment_authorizations';
+    execute 'drop table public.payment_authorizations';
+  end if;
+end;
+$$;
+
 alter table public.clients drop column if exists auto_charge_enabled;
 
 create table public.wallet_accounts (
