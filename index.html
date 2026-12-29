@@ -612,7 +612,7 @@ async function loadRealData(){
      adminWalletTransactions=[];
     }else{
      adminWalletAccounts=accountRows.data||[];
-     walletTopups=topupRows||[];
+     walletTopups=topupRows.data||[];
      adminWalletTransactions=transactionRows.data||[];
     }
   }else walletTopups=[];
@@ -630,7 +630,7 @@ async function loadRealData(){
   const expired=expiry&&expiry<=new Date().toISOString().slice(0,10);
   return {id:s.id,clientId:s.client_id,websiteId:s.website_id,clientName:client?.name||'Client',invoiceId:invoice?.id||null,name:s.name,price:s.amount_minor,per:s.billing_interval==='yearly'?'year':s.billing_interval==='monthly'?'month':'period',due:formatDate(s.next_due_on),dueRaw:s.next_due_on,expires:formatDate(expiry),expiresRaw:expiry||'',status:expired?'Expired':invoice?'Due':'Paid',active:s.active!==false,serviceType:s.service_type||'standard',backendStatus:s.backend_status||'unknown',apiStatus:s.api_status||'unknown',paystackStatus:s.paystack_api_status||'unknown',smsStatus:s.sms_api_status||'unknown',statusCheckedAt:s.status_checked_at||null};
  });
- payments=(paymentResult.data||[]).map(p=>({id:p.id,name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,reference:p.reference}));
+ payments=Array.isArray(paymentResult.data)?paymentResult.data.map(p=>({id:p.id,name:p.reference,price:p.amount_minor,state:p.status==='paid'?'Paid':p.status==='failed'?'Failed':'Pending',date:p.paid_at||p.created_at,reference:p.reference})):[];
  const openCount=services.filter(s=>s.status==='Due').length;
  log.splice(0,log.length,`Signed in as ${profile.name||user}`);
  return openCount;
@@ -1003,8 +1003,8 @@ const views={
   </div>`;
  },
  Payments:()=>{
-  const paymentRows=payments.map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(p.state==='Pending'?` <button data-payment-cancel="${i}">Cancel attempt</button>`:'')+(role==='admin'&&p.state==='Failed'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:'')+(role==='admin'&&p.state==='Pending'?` <button class="tag bad" data-payment-wrong="${i}">Mark wrong transaction</button> <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
-  const topupRows=role==='admin'?walletTopups.map(topup=>{
+  const paymentRows=(Array.isArray(payments)?payments:[]).map((p,i)=>row(esc(p.name),money(p.price),tag(p.state)+(p.state==='Pending'?` <button data-payment-cancel="${i}">Cancel attempt</button>`:'')+(role==='admin'&&p.state==='Failed'?` <button class="tag bad" data-payment-remove="${i}">Remove</button>`:'')+(role==='admin'&&p.state==='Pending'?` <button class="tag bad" data-payment-wrong="${i}">Mark wrong transaction</button> <button class="tag bad" data-payment-remove="${i}">Remove</button>`:''),'Payments')).join('');
+  const topupRows=role==='admin'?(Array.isArray(walletTopups)?walletTopups:[]).map(topup=>{
    const client=clients.find(item=>item.id===topup.client_id);
    return row(`Wallet top-up · ${esc(client?.name||'Client')}`,`${money(topup.amount_minor)} · ${esc(topup.reference)}`,tag(topup.status==='paid'?'Paid':topup.status==='failed'?'Failed':'Pending'),'Payments');
   }).join(''):'';
@@ -1013,13 +1013,13 @@ const views={
  Funds(){
   if(role!=='admin')return `<div class="hero"><div><h1>Funds</h1><small>Administrator access is required.</small></div></div>`;
   if(fundsLoadError)return `<div class="funds-page"><section class="funds-heading"><div><small>ADMINISTRATION</small><h1>Funds</h1><p>Wallet fund data is temporarily unavailable.</p></div></section><div class="fund-empty">${esc(fundsLoadError)} Apply the wallet migrations and refresh the page.</div></div>`;
-  const totalBalance=adminWalletAccounts.reduce((total,account)=>total+(account.balance_minor||0),0);
-  const paidTopups=walletTopups.filter(topup=>topup.status==='paid').reduce((total,topup)=>total+(topup.amount_minor||0),0);
-  const pendingTopups=walletTopups.filter(topup=>topup.status==='pending').reduce((total,topup)=>total+(topup.amount_minor||0),0);
+  const totalBalance=(Array.isArray(adminWalletAccounts)?adminWalletAccounts:[]).reduce((total,account)=>total+(account.balance_minor||0),0);
+  const paidTopups=(Array.isArray(walletTopups)?walletTopups:[]).filter(topup=>topup.status==='paid').reduce((total,topup)=>total+(topup.amount_minor||0),0);
+  const pendingTopups=(Array.isArray(walletTopups)?walletTopups:[]).filter(topup=>topup.status==='pending').reduce((total,topup)=>total+(topup.amount_minor||0),0);
   const clientName=clientId=>clients.find(client=>client.id===clientId)?.name||'Client';
-  const accountRows=adminWalletAccounts.map(account=>`<div class="fund-row"><div><b>${esc(clientName(account.client_id))}</b><small>Wallet account · ${account.currency}</small></div><b>${money(account.balance_minor)}</b></div>`).join('');
-  const topupRows=walletTopups.map(topup=>`<div class="fund-row"><div><b>${esc(clientName(topup.client_id))}</b><small>${esc(topup.reference)} · ${formatDate(topup.created_at)}</small></div><span class="tag ${topup.status==='paid'?'ok':topup.status==='failed'?'bad':''}">${esc(statusLabel(topup.status))}</span><b>${money(topup.amount_minor)}</b></div>`).join('');
-  const transactionRows=adminWalletTransactions.map(transaction=>`<div class="fund-row"><div><b>${esc(clientName(transaction.client_id))}</b><small>${esc(transaction.description)} · ${esc(transaction.reference)} · ${formatDate(transaction.created_at)}</small></div><b class="${transaction.amount_minor>0?'wallet-credit':'wallet-debit'}">${transaction.amount_minor>0?'+':'−'}${money(Math.abs(transaction.amount_minor))}</b></div>`).join('');
+  const accountRows=(Array.isArray(adminWalletAccounts)?adminWalletAccounts:[]).map(account=>`<div class="fund-row"><div><b>${esc(clientName(account.client_id))}</b><small>Wallet account · ${account.currency}</small></div><b>${money(account.balance_minor)}</b></div>`).join('');
+  const topupRows=(Array.isArray(walletTopups)?walletTopups:[]).map(topup=>`<div class="fund-row"><div><b>${esc(clientName(topup.client_id))}</b><small>${esc(topup.reference)} · ${formatDate(topup.created_at)}</small></div><span class="tag ${topup.status==='paid'?'ok':topup.status==='failed'?'bad':''}">${esc(statusLabel(topup.status))}</span><b>${money(topup.amount_minor)}</b></div>`).join('');
+  const transactionRows=(Array.isArray(adminWalletTransactions)?adminWalletTransactions:[]).map(transaction=>`<div class="fund-row"><div><b>${esc(clientName(transaction.client_id))}</b><small>${esc(transaction.description)} · ${esc(transaction.reference)} · ${formatDate(transaction.created_at)}</small></div><b class="${transaction.amount_minor>0?'wallet-credit':'wallet-debit'}">${transaction.amount_minor>0?'+':'−'}${money(Math.abs(transaction.amount_minor))}</b></div>`).join('');
   return `<div class="funds-page">
    <section class="funds-heading"><div><small>ADMINISTRATION</small><h1>Funds</h1><p>Monitor wallet liabilities, client balances, top-ups and ledger activity across the system.</p></div></section>
    <div class="funds-summary">
