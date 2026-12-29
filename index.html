@@ -384,6 +384,10 @@ aside,header{background:linear-gradient(160deg,#ffffff17,#ffffff07);backdrop-fil
 .word,.os{font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-weight:300;letter-spacing:.24em;color:#c9c9ce;white-space:nowrap}
 .word{font-size:34px;margin-right:-.24em}
 .brand .os{font-size:21px}
+.brand{gap:8px;padding:8px}
+.brand .logo.dragon{width:40px;height:42px}
+.brand .os{font-size:14px;font-weight:500;letter-spacing:0}
+.brand small{font-size:9px;letter-spacing:0}
 #boot{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;transition:opacity .8s}
 #boot.done{opacity:0;pointer-events:none}
 #boot .mark{position:relative;width:min(230px,56vw);aspect-ratio:369/364;animation:breathe 2.8s ease-in-out 2s infinite}
@@ -550,6 +554,7 @@ let walletTransactions=[];
 let walletTopups=[];
 let adminWalletAccounts=[];
 let adminWalletTransactions=[];
+let fundsLoadError='';
 let invoices=[];
 let serviceStatusChannel=null;
 const formatDate=value=>value?new Date(value.length===10?`${value}T00:00:00`:value).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'}):'Not set';
@@ -594,17 +599,23 @@ async function loadRealData(){
   walletBalanceMinor=0;
   walletTransactions=[];
   if(role==='admin'){
+    fundsLoadError='';
     const [accountRows,topupRows,transactionRows]=await Promise.all([
      supabase.from('wallet_accounts').select('client_id,balance_minor,currency,updated_at').order('balance_minor',{ascending:false}),
      supabase.from('wallet_topups').select('id,client_id,reference,amount_minor,status,created_at').order('created_at',{ascending:false}).limit(50),
      supabase.from('wallet_transactions').select('id,client_id,entry_type,reference,amount_minor,description,created_at').order('created_at',{ascending:false}).limit(50)
     ]);
-    if(accountRows.error)throw new Error(`Could not load wallet balances: ${accountRows.error.message}`);
-    if(topupRows.error)throw new Error(`Could not load wallet top-ups: ${topupRows.error.message}`);
-    if(transactionRows.error)throw new Error(`Could not load wallet transactions: ${transactionRows.error.message}`);
-    adminWalletAccounts=accountRows.data||[];
-   walletTopups=topupRows||[];
-    adminWalletTransactions=transactionRows.data||[];
+    const walletError=[accountRows.error,topupRows.error,transactionRows.error].find(Boolean);
+    if(walletError){
+     fundsLoadError=walletError.message;
+     adminWalletAccounts=[];
+     walletTopups=[];
+     adminWalletTransactions=[];
+    }else{
+     adminWalletAccounts=accountRows.data||[];
+     walletTopups=topupRows||[];
+     adminWalletTransactions=transactionRows.data||[];
+    }
   }else walletTopups=[];
  }
  sites=(websiteResult.data||[]).map(s=>({id:s.id,name:s.name,url:s.url,status:s.status==='online'?'Online':s.status==='offline'?'Offline':'Not checked',checked:s.checked_at?new Date(s.checked_at).toLocaleString('en-GH'):'Not checked yet'}));
@@ -1002,6 +1013,7 @@ const views={
  },
  Funds(){
   if(role!=='admin')return `<div class="hero"><div><h1>Funds</h1><small>Administrator access is required.</small></div></div>`;
+  if(fundsLoadError)return `<div class="funds-page"><section class="funds-heading"><div><small>ADMINISTRATION</small><h1>Funds</h1><p>Wallet fund data is temporarily unavailable.</p></div></section><div class="fund-empty">${esc(fundsLoadError)} Apply the wallet migrations and refresh the page.</div></div>`;
   const totalBalance=adminWalletAccounts.reduce((total,account)=>total+(account.balance_minor||0),0);
   const paidTopups=walletTopups.filter(topup=>topup.status==='paid').reduce((total,topup)=>total+(topup.amount_minor||0),0);
   const pendingTopups=walletTopups.filter(topup=>topup.status==='pending').reduce((total,topup)=>total+(topup.amount_minor||0),0);
