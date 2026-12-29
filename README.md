@@ -6,7 +6,7 @@ The portal uses a Vite frontend on Vercel, Supabase Auth and Postgres for real a
 
 1. Install Node.js 20 or newer and run `npm install`.
 2. Create a Supabase project. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set the server-side `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as well. Never prefix a secret or service-role key with `VITE_`.
-3. Apply migrations in timestamp order: `20261224000000_initial_schema.sql`, `20261227000000_recurring_card_authorizations.sql`, `20261227000001_service_expiration.sql`, `20261228000000_safe_admin_deletes.sql`, `20261229000000_wallet_credit.sql`, and `20261229000001_multi_month_payments.sql`, using the Supabase SQL Editor or Supabase CLI. For an existing project that already has the earlier migrations, apply only the outstanding migrations; do not rerun the initial schema. The wallet migration removes stored card authorizations and replaces card auto-charge with wallet credit. The multi-month migration adds prepayment support and wallet credits for periods beyond the invoiced month.
+3. Apply migrations in timestamp order: `20261224000000_initial_schema.sql`, `20261227000000_recurring_card_authorizations.sql`, `20261227000001_service_expiration.sql`, `20261228000000_safe_admin_deletes.sql`, `20261229000000_wallet_credit.sql`, `20261229000001_multi_month_payments.sql`, and `20261229000002_backend_service_status.sql`, using the Supabase SQL Editor or Supabase CLI. For an existing project that already has the earlier migrations, apply only the outstanding migrations; do not rerun the initial schema. The wallet migration removes stored card authorizations and replaces card auto-charge with wallet credit. The multi-month migration adds prepayment support and wallet credits for periods beyond the invoiced month.
 4. In Supabase Auth, disable public sign-ups and create the initial administrator account. Promote that account once in the SQL Editor:
 
    ```sql
@@ -35,6 +35,7 @@ Vercel Node Functions support the Paystack API and webhook flow. Supabase Free i
 
 - Admins invite clients from **Clients**; the invited client accepts the Supabase Auth email before signing in.
 - Admins add websites and recurring services to a client. Website checks are on demand and only allow HTTPS hosts resolving exclusively to public IP addresses. Supabase Realtime publishes record changes to connected portal sessions.
+- Backend-hosting services can expose backend, API, Paystack API, and SMS API health statuses. Admins update these statuses from the service detail view; clients see the latest recorded status from the same view.
 - Admins issue an invoice from a service. The invoice amount is snapshotted from that service when issued.
 - A client starts payment from an open invoice. The server loads the invoice and authenticated client from Supabase, creates a pending payment, and initializes Paystack in minor currency units. The browser is redirected to Paystack's hosted checkout.
 - The Paystack callback is verified against Paystack's API, and signed webhooks are checked against the raw request body. Database functions reconcile payments idempotently and mark invoices paid only after Paystack confirms the amount and currency.

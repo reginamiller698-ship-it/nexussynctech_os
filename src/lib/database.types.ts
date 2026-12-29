@@ -84,6 +84,12 @@ export type Service = {
   billing_interval: 'monthly' | 'yearly' | 'one-time';
   next_due_on: string;
   expires_on: string | null;
+  service_type: 'standard' | 'backend_hosting';
+  backend_status: 'unknown' | 'online' | 'degraded' | 'offline';
+  api_status: 'unknown' | 'online' | 'degraded' | 'offline';
+  paystack_api_status: 'unknown' | 'online' | 'degraded' | 'offline';
+  sms_api_status: 'unknown' | 'online' | 'degraded' | 'offline';
+  status_checked_at: string | null;
   active: boolean;
   created_at: string;
 };
@@ -118,7 +124,7 @@ export type Database = {
       profiles: Table<Profile, Pick<Profile, 'id'> & Partial<Profile>>;
       clients: Table<Client, Omit<Client, 'id' | 'created_at' | 'wallet_auto_pay_enabled'> & Partial<Pick<Client, 'wallet_auto_pay_enabled'>>>;
       websites: Table<Website, Omit<Website, 'id' | 'created_at' | 'status' | 'checked_at' | 'check_message'> & Partial<Pick<Website, 'status' | 'checked_at' | 'check_message'>>>;
-      services: Table<Service, Omit<Service, 'id' | 'created_at' | 'currency' | 'active' | 'expires_on'> & Partial<Pick<Service, 'currency' | 'active' | 'expires_on'>>>;
+      services: Table<Service, Omit<Service, 'id' | 'created_at' | 'currency' | 'active' | 'expires_on' | 'service_type' | 'backend_status' | 'api_status' | 'paystack_api_status' | 'sms_api_status' | 'status_checked_at'> & Partial<Pick<Service, 'currency' | 'active' | 'expires_on' | 'service_type' | 'backend_status' | 'api_status' | 'paystack_api_status' | 'sms_api_status' | 'status_checked_at'>>>;
       invoices: Table<Invoice, Omit<Invoice, 'id' | 'created_at' | 'status' | 'currency'> & Partial<Pick<Invoice, 'status' | 'currency'>>>;
       payments: Table<Payment, Omit<Payment, 'id' | 'created_at' | 'paid_at' | 'paid_months'> & Partial<Pick<Payment, 'status' | 'paid_at' | 'paid_months'>>>;
       wallet_accounts: Table<WalletAccount, WalletAccount>;
