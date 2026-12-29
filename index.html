@@ -273,7 +273,7 @@ const icons={Overview:'M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z',Clien
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[n]}"/></svg>`;
 const log=['Portal opened'];
 const money=n=>'GH₵'+(n/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-let page='Overview',role='client',user='',cart=0,method='Card';
+let page='Overview',role='client',user='',cart=0,checkoutInvoiceId='',method='Card';
 let profile={name:'',phone:'',autoCharge:false};
 let clients=[];
 let sites=[];
@@ -390,12 +390,12 @@ function showAuthLinkError(){
 showAuthLinkError();
 const hidden=['Checkout','NotFound'],order=['Overview','Clients','Websites','Services','Invoices','Payments','Profile','Help'];
 const views={
- Checkout(){const x=services[cart];if(x.status==='Paid')return box('Checkout','Nothing to pay',`<div class="row">${x.name} is already paid.</div>`);
-  return box('Checkout',`${x.name}, due ${x.due}`,`<div class="row"><b>Total</b><b>${money(x.price)}</b></div><div class="methods" role="group" aria-label="Payment method">${['MTN MoMo','Telecel Cash','AT Money','Card'].map(m=>`<button data-method="${m}" aria-pressed="${m===method}">${m}</button>`).join('')}</div>
-  <form id="payForm" novalidate>${method==='Card'?'<small>Card and mobile-money details are entered on Paystack’s secure checkout page.</small>':'<input name="phone" inputmode="numeric" placeholder="Mobile money number, 10 digits" aria-label="Mobile money number">'}<button class="primary">Pay ${money(x.price)}</button></form><p><small>Payments are securely processed by Paystack.</small></p>`)},
+ Checkout(){const invoice=invoices.find(item=>item.id===checkoutInvoiceId);if(!invoice||invoice.status!=='Due')return box('Checkout','Invoice unavailable','<div class="row">This invoice is no longer available for payment. Return to Invoices and refresh the page.</div>');
+  return box('Checkout',`${invoice.name}, due ${invoice.due}`,`<div class="row"><b>Total</b><b>${money(invoice.amountMinor)}</b></div><div class="methods" role="group" aria-label="Payment method">${['MTN MoMo','Telecel Cash','AT Money','Card'].map(m=>`<button data-method="${m}" aria-pressed="${m===method}">${m}</button>`).join('')}</div>
+  <form id="payForm" novalidate>${method==='Card'?'<small>Card and mobile-money details are entered on Paystack’s secure checkout page.</small>':'<input name="phone" inputmode="numeric" placeholder="Mobile money number, 10 digits" aria-label="Mobile money number">'}<button class="primary">Pay ${money(invoice.amountMinor)}</button></form><p><small>Payments are securely processed by Paystack.</small></p>`)},
  Invoices:()=>box('Invoices','One for each service period',
   invoicesForDisplay().map((invoice,i)=>row(invoice.reference||`INV-${i+1}`,`${invoice.name}, ${money(invoice.amountMinor)}, due ${invoice.due}`,
-   tag(invoice.status)+(role==='admin'?` <button class="tag bad" data-invoice-remove="${i}">Remove</button>`:''),'Invoices')).join('')),
+   tag(invoice.status)+(role==='admin'?` <button class="tag bad" data-invoice-remove="${i}">Remove</button>`:invoice.status==='Due'?` <button class="primary" data-invoice-pay="${i}">Pay now</button>`:''),'Invoices')).join('')),
  Profile:()=>box('Profile','Your contact details',
   `<form id="prof" novalidate><input name="name" value="${esc(profile.name)}" aria-label="Contact name"><input name="phone" value="${esc(profile.phone)}" placeholder="Phone number" aria-label="Phone number"><button class="primary">Save changes</button></form>`+
   `<section class="panel" style="margin-top:20px"><h2>Automatic payments</h2><small>Card details are tokenized and stored securely by Paystack. A GHS 1.00 verification may be charged when you add a card.</small>`+
@@ -539,6 +539,14 @@ document.addEventListener('click',async e=>{
   });
   return
  }
+ if(b.dataset.invoicePay!==undefined){
+  const invoice=invoices[Number(b.dataset.invoicePay)];
+  if(role==='admin'||!invoice?.id||invoice.status!=='Due')return;
+  checkoutInvoiceId=invoice.id;
+  page='Checkout';
+  render();
+  return
+ }
  if(b.dataset.paymentRemove){
   const payment=payments[Number(b.dataset.paymentRemove)];
   if(!payment?.id||!supabase)return;
@@ -629,7 +637,8 @@ document.addEventListener('click',async e=>{
     loadRealData().then(()=>render()).catch(err=>toast(err.message,true));
    });
   }else{
-   cart=pay;page='Checkout';
+   if(!x.invoiceId)return toast('This service does not have an open invoice. Ask the administrator to issue one.',true);
+   checkoutInvoiceId=x.invoiceId;page='Checkout';
   }
  }
  else if(ok){
@@ -830,10 +839,10 @@ document.addEventListener('submit',async e=>{
   await loadRealData();
  }
  else if(f.id==='payForm'){
-  const x=services[cart];
-  if(!x||!x.invoiceId)return toast('This service does not have an open invoice.',true);
+  const invoice=invoices.find(item=>item.id===checkoutInvoiceId&&item.status==='Due');
+  if(!invoice)return toast('This invoice is no longer open. Return to Invoices and refresh the page.',true);
   try{
-   const result=await apiPost('/api/payments/initialize',{invoiceId:x.invoiceId});
+   const result=await apiPost('/api/payments/initialize',{invoiceId:invoice.id});
    const checkout=new URL(result.authorizationUrl);
    if(checkout.protocol==='https:'&&checkout.hostname==='checkout.paystack.com')location.assign(checkout.toString());
    else toast('Paystack returned an invalid checkout address.',true);
