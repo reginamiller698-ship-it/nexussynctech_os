@@ -53,6 +53,15 @@ h1{font-size:clamp(30px,4.5vw,52px);font-weight:500;letter-spacing:-.04em}h2{fon
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
 section{padding:26px}.stack{display:grid;gap:20px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin-top:18px}
+.overview-summary{min-width:0;padding:24px;border:1px solid #ffffff20;border-radius:24px;background:radial-gradient(ellipse at 100% 0,#ffffff12,transparent 42%),linear-gradient(150deg,#19191c,#101012);box-shadow:inset 0 1px #ffffff12}
+.overview-summary-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.overview-summary-kicker{display:block;margin-bottom:6px;color:#b8b8c0;font-size:10px;font-weight:800;letter-spacing:.14em}
+.overview-summary h2{font-size:23px;letter-spacing:-.035em}
+.overview-summary-copy{margin-top:6px;color:var(--mute);font-size:12px;line-height:1.55}
+.overview-summary-mark{display:grid;width:44px;height:44px;flex:none;place-items:center;border:1px solid #ffffff20;border-radius:15px;background:#080809;color:#e6e6e9;font-size:21px}
+.overview-summary .stats{margin-top:22px}
+.overview-summary .tile{border-color:#ffffff12;background:#0d0d0f}
+@media(max-width:520px){.overview-summary{padding:18px}.overview-summary h2{font-size:20px}.overview-summary-mark{width:38px;height:38px;border-radius:13px}.overview-summary .stats{margin-top:17px}}
 .tile,.row{background:var(--tile);border:1px solid var(--line);border-radius:18px;padding:18px}
 .tile{min-width:0}
 .tile b{display:block;max-width:100%;font-size:clamp(17px,1.6vw,23px);line-height:1.2;margin-top:14px;white-space:normal;overflow-wrap:anywhere}
@@ -918,7 +927,7 @@ const views={
   const stats=(role==='admin'?[['Clients',clients.length],['Websites',sites.length]]:[['Your websites',sites.length]])
   .concat([['Services',services.length],['Outstanding',money(due)],['Yearly cost',money(annualCost)]]);
   return `<div class="hero"><div><small>Thursday, December 24</small><h1>Welcome back, ${role==='admin'?'Nexus':'Client'}</h1><small>${role==='admin'?'Clients, renewals and website status in one place.':'Your website, services and renewal dates.'}</small></div><button class="primary" data-go="Services">View renewals</button></div>
-  <div class="cols"><div class="stack">${box('At a glance','Current position',`<div class="stats">${stats.map(([k,v])=>`<div class="tile"><span class="badge">${ic(/Client/.test(k)?'Clients':/ebsite/.test(k)?'Websites':k==='Services'?'Services':k==='Outstanding'?'Payments':'clock')}</span><small>${k}</small><b>${v}</b></div>`).join('')}</div>`)}${box('Renewals','Hosting and domain',renewalRows())}</div>
+  <div class="cols"><div class="stack"><section class="overview-summary"><div class="overview-summary-head"><div><small class="overview-summary-kicker">WORKSPACE SNAPSHOT</small><h2>Workspace overview</h2><p class="overview-summary-copy">${role==='admin'?'A quick view of your clients, websites, services and payments.':'A quick view of your websites, services and payments.'}</p></div><span class="overview-summary-mark" aria-hidden="true">↗</span></div><div class="stats">${stats.map(([k,v])=>`<div class="tile"><span class="badge">${ic(/Client/.test(k)?'Clients':/ebsite/.test(k)?'Websites':k==='Services'?'Services':k==='Outstanding'?'Payments':'clock')}</span><small>${k}</small><b>${v}</b></div>`).join('')}</div></section>${box('Renewals','Hosting and domain',renewalRows())}</div>
   <div class="stack">${box('Quick access','Jump to a section',['Websites','Services','Payments'].concat(role==='admin'?['Clients']:[]).map(p=>`<button class="quick" data-go="${p}"><span class="badge">${ic(p)}</span>${p}</button>`).join(''))}${box('Website status','Latest check',siteRows())}${box('Recent activity','This session',log.slice(-4).reverse().map(t=>`<div class="row">${esc(t)}</div>`).join(''))}</div></div>`},
  Clients:()=>box('Clients','Businesses you manage',clients.map((c,i)=>row(esc(c.name),esc(c.email),tag('Active')+(role==='admin'?` <button class="tag bad" data-client-remove="${i}">Remove</button>`:''),'Clients')).join('')+
   `<form id="add"><input name="name" required placeholder="Business name" aria-label="Business name"><input name="email" type="email" required placeholder="Login email" aria-label="Login email"><button class="primary">Add client</button></form>`),
