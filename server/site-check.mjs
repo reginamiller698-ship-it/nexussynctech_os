@@ -6,6 +6,13 @@ const TIMEOUT_MS = 8_000;
 
 export class UnsafeWebsiteUrlError extends Error {}
 
+export const NON_MANUAL_WEBSITE_STATUS_FILTER = 'check_message.is.null,and(check_message.neq."Manual status set to online by administrator",check_message.neq."Manual status set to offline by administrator")';
+
+export function isManualWebsiteStatus(status, checkMessage) {
+  return (status === 'online' || status === 'offline')
+    && checkMessage === `Manual status set to ${status} by administrator`;
+}
+
 function publicAddress(address) {
   try {
     return ipaddr.process(address).range() === 'unicast';

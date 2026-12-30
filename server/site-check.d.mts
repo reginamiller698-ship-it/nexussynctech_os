@@ -1,5 +1,8 @@
 export class UnsafeWebsiteUrlError extends Error {}
 
+export const NON_MANUAL_WEBSITE_STATUS_FILTER: string;
+export function isManualWebsiteStatus(status: string, checkMessage: string | null): boolean;
+
 export function validatePublicHttpsUrl(
   value: string,
   resolveHost?: (hostname: string, options: { all: true; verbatim: true }) => Promise<Array<{ address: string; family: number }>>,

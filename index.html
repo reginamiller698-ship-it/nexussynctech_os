@@ -1147,7 +1147,7 @@ document.addEventListener('click',async e=>{
   if(!site?.id)return toast('Website is not available for checking.',true);
   withButtonLoading(b,'Checking…',async()=>{
    const result=await apiPost('/api/websites/check',{websiteId:site.id});
-   toast(result.status==='cached'?'Recent website status loaded':`Website check: ${result.status}`);
+   toast(result.source==='manual'?`Admin-set ${result.status} status kept`:result.status==='cached'?'Recent website status loaded':`Website check: ${result.status}`);
    await loadRealData();
    render();
   });

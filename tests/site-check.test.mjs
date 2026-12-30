@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { classifyHttpStatus, validatePublicHttpsUrl } from '../server/site-check.mjs';
+import { classifyHttpStatus, isManualWebsiteStatus, validatePublicHttpsUrl } from '../server/site-check.mjs';
 
 const publicDns = async () => [{ address: '93.184.216.34', family: 4 }];
 
@@ -42,4 +42,12 @@ test('HTTP client responses classify reachable sites even when protected or miss
   for (const statusCode of [500, 502, 503, 504]) {
     assert.equal(classifyHttpStatus(statusCode), false);
   }
+});
+
+test('recognizes only matching admin-set website statuses', () => {
+  assert.equal(isManualWebsiteStatus('online', 'Manual status set to online by administrator'), true);
+  assert.equal(isManualWebsiteStatus('offline', 'Manual status set to offline by administrator'), true);
+  assert.equal(isManualWebsiteStatus('online', 'HTTP 200'), false);
+  assert.equal(isManualWebsiteStatus('offline', 'Manual status set to online by administrator'), false);
+  assert.equal(isManualWebsiteStatus('unknown', 'Manual status set to unknown by administrator'), false);
 });

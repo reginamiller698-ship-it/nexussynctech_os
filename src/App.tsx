@@ -7,7 +7,7 @@ import brandMark from '../745697650785827058.jpg';
 
 type Page = 'Overview' | 'Clients' | 'Websites' | 'Services' | 'Invoices' | 'Payments' | 'Profile' | 'Help';
 type PageData = { title: Page; icon: string };
-type CheckResult = { status: 'online' | 'offline' | 'cached'; checkedAt: string; message?: string };
+type CheckResult = { status: 'online' | 'offline' | 'cached'; checkedAt: string; message?: string; source?: 'manual' };
 type PaymentInit = { authorizationUrl: string; reference: string };
 type PaymentVerify = { status: 'paid' | 'pending' | 'failed' };
 type InviteResult = { client: Client };
@@ -564,6 +564,9 @@ function App() {
   async function checkWebsite(website: Website): Promise<void> {
     await runAction(async () => {
       const result = await apiPost<CheckResult>('/api/websites/check', { websiteId: website.id });
+      if (result.source === 'manual') {
+        return `Admin-set ${result.status} status kept.`;
+      }
       if (result.status === 'cached') {
         setNotice(`Recently checked at ${relativeDate(result.checkedAt)}.`);
       }

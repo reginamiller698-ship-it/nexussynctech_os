@@ -1,5 +1,5 @@
 import type { ApiRequest, ApiResponse } from '../../server/vercel.js';
-import { checkWebsite, UnsafeWebsiteUrlError } from '../../server/site-check.mjs';
+import { checkWebsite, isManualWebsiteStatus, NON_MANUAL_WEBSITE_STATUS_FILTER, UnsafeWebsiteUrlError } from '../../server/site-check.mjs';
 import { HttpError, authenticate, bodyObject, handleError, requireMethod, serviceClient } from '../../server/supabase.mjs';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
@@ -15,7 +15,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const admin = serviceClient();
     const { data: website, error: websiteError } = await admin
       .from('websites')
-      .select('id, client_id, url, checked_at')
+      .select('id, client_id, url, status, checked_at, check_message')
       .eq('id', websiteId)
       .maybeSingle();
     if (websiteError) throw new HttpError(503, 'Could not load the website record.');
@@ -28,6 +28,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         .maybeSingle();
       if (clientError) throw new HttpError(503, 'Could not verify website ownership.');
       if (!client || client.id !== website.client_id) throw new HttpError(403, 'You cannot check this website.');
+    }
+
+    if (isManualWebsiteStatus(website.status, website.check_message)) {
+      res.status(200).json({
+        status: website.status,
+        checkedAt: website.checked_at,
+        message: website.check_message,
+        source: 'manual',
+      });
+      return;
     }
 
     const checkedAt = website.checked_at ? Date.parse(website.checked_at) : 0;
@@ -44,17 +54,39 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       throw checkError;
     }
     const checkedAtNow = new Date().toISOString();
-    const { error: updateError } = await admin
+    const { data: updatedWebsite, error: updateError } = await admin
       .from('websites')
       .update({
         status: result.online ? 'online' : 'offline',
         checked_at: checkedAtNow,
         check_message: result.message,
       })
-      .eq('id', website.id);
+      .eq('id', website.id)
+      .or(NON_MANUAL_WEBSITE_STATUS_FILTER)
+      .select('id')
+      .maybeSingle();
     if (updateError) {
       console.error('Could not update website check result:', updateError);
       throw new HttpError(503, 'The website was checked, but its status could not be saved.');
+    }
+    if (!updatedWebsite) {
+      const { data: latestWebsite, error: latestError } = await admin
+        .from('websites')
+        .select('status, checked_at, check_message')
+        .eq('id', website.id)
+        .maybeSingle();
+      if (latestError) throw new HttpError(503, 'Could not load the latest website status.');
+      if (!latestWebsite) throw new HttpError(404, 'Website was removed during the check.');
+      if (!isManualWebsiteStatus(latestWebsite.status, latestWebsite.check_message)) {
+        throw new HttpError(503, 'The website status changed while it was being checked. Try again.');
+      }
+      res.status(200).json({
+        status: latestWebsite.status,
+        checkedAt: latestWebsite.checked_at,
+        message: latestWebsite.check_message,
+        source: 'manual',
+      });
+      return;
     }
 
     res.status(200).json({
